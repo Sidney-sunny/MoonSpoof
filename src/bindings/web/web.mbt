@@ -105,7 +105,7 @@ pub fn spoof_get_restriction_info(input : String) -> String {
   let sa = @moonspoof.analyze_scripts(input)
   let scripts = full_script_names(input)
   object_json({
-    "restriction_level": @json.to_json(sa.level.to_string()),
+    "restriction_level": @json.to_json(Show::to_string(sa.level)),
     "primary_script": @json.to_json(scripts.get(0).unwrap_or("Common")),
     "is_mixed": @json.to_json(sa.is_mixed),
     "is_single_script": @json.to_json(!sa.is_mixed),

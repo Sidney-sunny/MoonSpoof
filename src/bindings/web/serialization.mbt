@@ -11,12 +11,14 @@ fn report_json(
     "skeleton_case_folded": @json.to_json(
       @moonspoof.skeleton_case_folded(rep.original),
     ),
-    "risk_level": @json.to_json(rep.risk_level.to_string()),
+    "risk_level": @json.to_json(Show::to_string(rep.risk_level)),
     "primary_script": @json.to_json(
       full_script_names(rep.original).get(0).unwrap_or("Common"),
     ),
     "is_mixed": @json.to_json(rep.script_analysis.is_mixed),
-    "restriction_level": @json.to_json(rep.script_analysis.level.to_string()),
+    "restriction_level": @json.to_json(
+      Show::to_string(rep.script_analysis.level),
+    ),
     "rules_triggered": @json.to_json(rep.rules_triggered),
   }
   if detailed {
