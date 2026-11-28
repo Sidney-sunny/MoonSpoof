@@ -1,13 +1,14 @@
 // Package security: Character-level diagnostics and identifier risk modeling
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SecurityRiskLevel {
   Safe
   Low
   Medium
   High
   Critical
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for SecurityRiskLevel with fn output(self, logger) {
@@ -21,6 +22,7 @@ pub impl Show for SecurityRiskLevel with fn output(self, logger) {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct CharDiagnostic {
   char : Char
   codepoint : Int32
@@ -30,9 +32,10 @@ pub(all) struct CharDiagnostic {
   is_bidi : Bool
   is_confusable : Bool
   confusable_target : String
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct DiagnosticReport {
   original : String
   skeleton : String
@@ -40,7 +43,7 @@ pub(all) struct DiagnosticReport {
   risk_level : SecurityRiskLevel
   char_diagnostics : Array[CharDiagnostic]
   rules_triggered : Array[String]
-} derive(Debug)
+}
 
 ///|
 pub fn analyze_identifier(input : String) -> DiagnosticReport {
@@ -71,7 +74,7 @@ pub fn analyze_identifier(input : String) -> DiagnosticReport {
     if cp < 0x20 || (cp >= 0x7F && cp <= 0x9F) {
       has_control = true
     }
-    if is_conf && is_cross_script_mapping(s, mapped) {
+    if is_conf && is_cross_script_mapping(cp, mapped) {
       has_cross_script_confusable = true
     }
 
@@ -87,7 +90,8 @@ pub fn analyze_identifier(input : String) -> DiagnosticReport {
     })
   }
 
-  let has_mixed_triad = @script.has_mixed_triad_scripts(script_res.scripts)
+  let has_mixed_triad = script_res.is_mixed &&
+    @script.has_mixed_triad_scripts(script_res.scripts)
   let has_bidi_override = @unicode.has_bidi_override(input)
   let is_file_spoof = has_bidi_override && input.contains(".")
 
@@ -142,18 +146,14 @@ pub fn analyze_identifier(input : String) -> DiagnosticReport {
 }
 
 ///|
-fn is_cross_script_mapping(source : @script.Script, mapped : String) -> Bool {
-  if source == @script.Script::Common ||
-    source == @script.Script::Inherited ||
-    source == @script.Script::Unknown {
+fn is_cross_script_mapping(cp : Int32, mapped : String) -> Bool {
+  let source = @script.get_unicode_script(cp)
+  if source is ("Common" | "Inherited" | "Unknown") {
     return false
   }
   for ch in mapped {
-    let target = @script.get_script(ch.to_int())
-    if target != source &&
-      target != @script.Script::Common &&
-      target != @script.Script::Inherited &&
-      target != @script.Script::Unknown {
+    let target = @script.get_unicode_script(ch.to_int())
+    if target != source && !(target is ("Common" | "Inherited" | "Unknown")) {
       return true
     }
   }

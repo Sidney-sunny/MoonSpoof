@@ -10,8 +10,7 @@ fn print_header(title : String) -> Unit {
 ///|
 fn main {
   println("=================================================================")
-  println(" MoonSpoof - UTS #39 Unicode Spoof & Homoglyph Detection Engine")
-  println(" Specification: Unicode Technical Standard #39 (Unicode 16.0.0)")
+  println(" MoonSpoof - Unicode identifier screening (Unicode 16.0.0)")
   println("=================================================================")
 
   // 1. Confusable Pair Analysis
@@ -29,19 +28,17 @@ fn main {
     let is_conf = @moonspoof.are_confusable(target, candidate)
     let sk = @moonspoof.skeleton(candidate)
     println("[+] Target: '\{target}' | Candidate: '\{candidate}' (\{desc})")
-    println("    Confusable: \{is_conf} | Skeleton: '\{sk}'")
+    println("    Application keys match: \{is_conf} | Candidate key: '\{sk}'")
   }
 
   // 2. Case-Insensitive Confusables
-  print_header("2. Case-Insensitive Matching (UTS #39 Section 4)")
+  print_header("2. Case-Folded Application Key Matching")
   let t_caps = "PAYPAL"
   let c_mixed = "P\u0430yPal"
   let is_conf_ci = @moonspoof.are_confusable_ignore_case(t_caps, c_mixed)
   let sk_ci = @moonspoof.skeleton_case_folded(c_mixed)
   println("[+] Target: '\{t_caps}' | Candidate: '\{c_mixed}'")
-  println(
-    "    Confusable (ignore case): \{is_conf_ci} | Case-folded Skeleton: '\{sk_ci}'",
-  )
+  println("    Folded keys match: \{is_conf_ci} | Candidate key: '\{sk_ci}'")
 
   // 3. Detailed Diagnostic Report
   print_header("3. Diagnostic Security Report")
@@ -108,10 +105,20 @@ fn main {
       }
       members_str = members_str + m
     }
-    println("    - Canonical Skeleton: '\{g.skeleton}'")
+    println("    - Application key: '\{g.skeleton}'")
     println("      Members (\{g.members.length()}): [\{members_str}]")
   }
 
-  println("")
-  println("Engine Status: OK | All UTS #39 subsystems operational.")
+  print_header("6. Shared Script_Extensions and Bidi Diagnostics")
+  for input in ["aー", "あー"] {
+    let level = @moonspoof.get_restriction_level(input)
+    let mixed = @moonspoof.is_mixed_script(input)
+    println(
+      "\{input}: restriction=\{level}, mixed=\{mixed} (literal Allowed profile)",
+    )
+  }
+  let bidi_input = "abc\u202E.txt"
+  let key = @moonspoof.skeleton(bidi_input)
+  let override = @moonspoof.has_bidi_override(bidi_input)
+  println("abc\\u202E.txt: application key=\{key}, bidi override=\{override}")
 }

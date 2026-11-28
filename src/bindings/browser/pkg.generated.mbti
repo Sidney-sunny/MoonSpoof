@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Sidney-sunny/moonspoof/src/bindings/browser"
+
+// Values
+pub fn analyze() -> Int32
+
+pub fn append_codepoint(Bool, Int32) -> Bool
+
+pub fn batch_scan(Bool) -> Int32
+
+pub fn compare() -> Int32
+
+pub fn output_code_unit(Int32) -> Int32
+
+pub fn reset() -> Unit
+
+pub fn validate_profile(Bool) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

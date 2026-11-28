@@ -1,9 +1,10 @@
 ///|
 /// ALL is distinct from an empty intersection and from the Unknown property.
+#derive(Eq, Debug)
 pub(all) enum ScriptSet {
   All
   Scripts(Array[String])
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn get_unicode_script(cp : Int32) -> String {
@@ -19,10 +20,20 @@ pub fn get_script_extensions(cp : Int32) -> Array[String] {
 /// UTS #39 revision 30 section 5.1, using complete Unicode 16.0 data.
 /// Canonical long names are augmented with Hanb, Jpan and Kore writing systems.
 pub fn resolve_script_set(input : String) -> ScriptSet {
+  intersect_augmented_scripts(input)
+}
+
+///|
+fn intersect_augmented_scripts(
+  input : String,
+  ignore_latin~ : Bool = false,
+) -> ScriptSet {
   let mut resolved : Array[String]? = None
   for ch in input {
     let extensions = get_script_extensions(ch.to_int())
-    if extensions.contains("Common") || extensions.contains("Inherited") {
+    if extensions.contains("Common") ||
+      extensions.contains("Inherited") ||
+      (ignore_latin && extensions.contains("Latin")) {
       continue
     }
     if extensions.contains("Han") {
@@ -50,6 +61,9 @@ pub fn resolve_script_set(input : String) -> ScriptSet {
               intersection.push(script)
             }
           }
+          if intersection.is_empty() {
+            return Scripts([])
+          }
           intersection
         }
       },
@@ -65,7 +79,6 @@ pub fn resolve_script_set(input : String) -> ScriptSet {
 }
 
 ///|
-/// This does not change the legacy is_mixed_script or restriction estimates.
 pub fn is_mixed_script_resolved(input : String) -> Bool {
   match resolve_script_set(input) {
     All => false

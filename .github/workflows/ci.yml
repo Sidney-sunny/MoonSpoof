@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
 
 permissions:
   contents: read
@@ -22,9 +24,11 @@ jobs:
           java-version: '21'
       - name: Install pinned MoonBit compiler
         run: |
-          export MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          export MOONBIT_INSTALL_VERSION
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          "$HOME/.moon/bin/moon" version --all
       - name: Test reference pinning and difference gates
         run: |
           python3 tools/verify-toolchain.py
@@ -40,25 +44,39 @@ jobs:
       fail-fast: false
       matrix:
         target: [wasm, js, native]
+        toolchain: [pinned, latest]
     steps:
       - uses: actions/checkout@v7
       - name: Install MoonBit
         run: |
-          export MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          if [ "${{ matrix.toolchain }}" = latest ]; then
+            export MOONBIT_INSTALL_VERSION=latest
+          else
+            MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+            export MOONBIT_INSTALL_VERSION
+          fi
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
           "$HOME/.moon/bin/moon" version --all
       - name: Verify compiler, check, build and test target
         run: |
-          python3 tools/verify-toolchain.py
+          python3 tools/verify-toolchain.py ${{ matrix.toolchain == 'latest' && '--allow-unpinned' || '' }}
           moon check --target ${{ matrix.target }}
           moon build --target ${{ matrix.target }}
           moon test --target ${{ matrix.target }}
-      - name: Run registration reference integration
-        run: moon run cmd/registration --target ${{ matrix.target }}
+      - name: Run public API examples
+        run: |
+          moon run cmd/main --target ${{ matrix.target }}
+          moon run cmd/registration --target ${{ matrix.target }}
 
   showcase:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: [pinned, latest]
+    env:
+      MOONSPOOF_ALLOW_UNPINNED_TOOLCHAIN: ${{ matrix.toolchain == 'latest' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -70,7 +88,12 @@ jobs:
           run_install: false
       - name: Install MoonBit
         run: |
-          export MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          if [ "${{ matrix.toolchain }}" = latest ]; then
+            export MOONBIT_INSTALL_VERSION=latest
+          else
+            MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+            export MOONBIT_INSTALL_VERSION
+          fi
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
           "$HOME/.moon/bin/moon" version --all
@@ -78,7 +101,7 @@ jobs:
         run: pnpm --dir playground install --frozen-lockfile
       - name: Test Unicode source manifest validation
         run: |
-          python3 tools/verify-toolchain.py
+          python3 tools/verify-toolchain.py ${{ matrix.toolchain == 'latest' && '--allow-unpinned' || '' }}
           python3 -m unittest discover -s tools/data-generator -p 'test_*.py'
           python3 -m unittest discover -s tools -p 'test_package_release.py'
       - name: Regenerate pinned Unicode tables
@@ -96,3 +119,4 @@ jobs:
         run: |
           python3 tools/verify-registry-consumer.py --version 0.1.0
           python3 tools/verify-registry-consumer.py --version 0.2.0
+          python3 tools/verify-registry-consumer.py --version 0.3.0

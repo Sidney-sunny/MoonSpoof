@@ -2,7 +2,7 @@
 
 [Chinese](docs/ROADMAP_zh.md)
 
-Planning updated: 2026-10-30. The project has passed preliminary review, as reported by the owner. This is a development plan, not evidence of final acceptance or production adoption. The [acceptance audit](docs/ACCEPTANCE.md) records the completed 0.10.18 and 0.2.0 distribution checks.
+The [acceptance audit](docs/ACCEPTANCE.md) records the October 30 toolchain and 0.2.0 distribution checks. The [current comparison cases](docs/REVIEW_EVIDENCE.md) describe 0.3.0 and its declared scope.
 
 ## Goal
 
@@ -14,7 +14,7 @@ Make MoonSpoof a usable MoonBit library for detecting confusable account and pac
 - Implemented: Unicode 16.0.0 NFD, full default case folding, application skeletons, character diagnostics, configurable policies, and batch collision grouping.
 - Existing verification: 19,965 official NFD vectors / 99,825 assertions, confusable and case-fold mappings, key-stability checks, and 4,456,448 script/status/decimal property assertions across the full code space. See [scope and evidence](docs/SPECIFICATION.md).
 - Reproducibility: nine checksum-pinned Unicode sources, validated atomic downloads, direct verification against the official normalization source, and a pinned MoonBit compiler.
-- Open gaps: legacy diagnostics retain eleven named script categories; separate full-script, resolved-set and opt-in literal Identifier_Status APIs now exist. Opt-in decimal mixing checks are also implemented. Canonical-equivalence closure and bidi skeleton reordering remain pending. A real application integration has not yet been documented.
+- After 0.2.0, the hackathon review prompted [full restriction-level detection and WebAssembly delivery for the showcase](docs/ACCEPTANCE.md). Canonical-equivalence closure and bidi skeleton reordering remain open.
 
 ## Milestone order
 
@@ -43,14 +43,14 @@ Acceptance criteria:
 
 Address the script-analysis limits before adding more heuristic risk scores. Keep current application behavior documented while introducing more precise Unicode-backed checks.
 
-Completed within this scope: complete properties, resolved script sets, and an opt-in literal-codepoint status filter. The filter is not the full UTS #39 General Security Profile: canonical-equivalence closure remains deferred. Legacy restriction estimates retain their documented gaps and behavior.
+The 0.2.0 milestone delivered complete properties, resolved script sets, and an opt-in literal-codepoint status filter. The later restriction-level fix uses those properties. Canonical-equivalence closure remains deferred.
 
 Acceptance criteria:
 
 - [x] Pinned ScriptExtensions, PropertyValueAliases and IdentifierStatus in the [reviewed manifest](tools/data-generator/sources.json), with strict parsing, offline tests and reproducible generation.
-- [x] Added full property names and explicit All/intersection sets; [API and compatibility contracts](docs/UNICODE_PROPERTIES.md) preserve the legacy enum, estimates and default policies. [Regression tests](moonspoof_scripts_test.mbt) cover resolved sets.
+- [x] Added full property names and explicit All/intersection sets. See the [compatibility contract](docs/UNICODE_PROPERTIES.md) and [resolved-set regression tests](moonspoof_scripts_test.mbt).
 - [x] Added an explicit opt-in Identifier_Status filter with typed first-failure evidence: [implementation](src/security/identifier_status.mbt) and [tests](moonspoof_status_test.mbt). It remains independent of application syntax and existing default profiles.
-- [x] Added [script regressions](moonspoof_scripts_test.mbt) for shared/inherited characters, CJK combinations and previously Unknown scripts, plus [restricted-name regressions](moonspoof_status_test.mbt). The [scope review](docs/SPECIFICATION.md) records why legacy restriction estimates remain unchanged and incomplete.
+- [x] Added [script regressions](moonspoof_scripts_test.mbt) for shared/inherited characters, CJK combinations and previously Unknown scripts, plus [restricted-name regressions](moonspoof_status_test.mbt).
 - [x] Updated [API contracts](docs/UNICODE_PROPERTIES.md), scope and bilingual integration instructions together. Existing keys remain unchanged; [migration tests](examples/registration/status_test.mbt) require an explicit application policy version and review when enabling the filter.
 
 ## M3 — Check numeric mixing and reference behavior

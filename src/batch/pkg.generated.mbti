@@ -13,10 +13,11 @@ pub fn find_confusable_groups_ignore_case(Array[String]) -> Array[ConfusableGrou
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct ConfusableGroup {
   skeleton : String
   members : Array[String]
-} derive(@debug.Debug)
+}
 
 // Type aliases
 

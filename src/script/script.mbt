@@ -1,6 +1,7 @@
 // Package script: Unicode Script & Script_Extensions classification and analysis
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Script {
   Common
   Inherited
@@ -14,7 +15,7 @@ pub(all) enum Script {
   Katakana
   Hangul
   Unknown
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for Script with fn output(self, logger) {
@@ -35,17 +36,20 @@ pub impl Show for Script with fn output(self, logger) {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RestrictionLevel {
+  AsciiOnly
   SingleScript
   HighlyRestrictive
   ModeratelyRestrictive
   MinimallyRestrictive
   Unrestricted
-} derive(Eq, Debug)
+}
 
 ///|
 pub impl Show for RestrictionLevel with fn output(self, logger) {
   match self {
+    AsciiOnly => logger.write_string("AsciiOnly")
     SingleScript => logger.write_string("SingleScript")
     HighlyRestrictive => logger.write_string("HighlyRestrictive")
     ModeratelyRestrictive => logger.write_string("ModeratelyRestrictive")
@@ -55,12 +59,13 @@ pub impl Show for RestrictionLevel with fn output(self, logger) {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ScriptAnalysis {
   primary_script : Script
   scripts : Array[Script]
   is_mixed : Bool
   level : RestrictionLevel
-} derive(Debug)
+}
 
 ///|
 pub fn get_script(cp : Int32) -> Script {
@@ -76,8 +81,6 @@ pub fn contains_script(arr : Array[Script], s : Script) -> Bool {
   }
   false
 }
-
-///|
 
 ///|
 pub fn has_mixed_triad_scripts(scripts : Array[Script]) -> Bool {
@@ -107,14 +110,9 @@ pub fn is_recommended_script(s : Script) -> Bool {
 pub fn analyze_scripts(input : String) -> ScriptAnalysis {
   let found : Array[Script] = []
   let mut primary = Script::Common
-  let mut has_disallowed = false
 
   for ch in input {
-    let cp = ch.to_int()
-    let s = get_script(cp)
-    if s == Unknown {
-      has_disallowed = true
-    }
+    let s = get_script(ch.to_int())
     if s != Common && s != Inherited && s != Unknown {
       if !contains_script(found, s) {
         found.push(s)
@@ -124,68 +122,87 @@ pub fn analyze_scripts(input : String) -> ScriptAnalysis {
       }
     }
   }
-  let count = found.length()
-  let is_mixed = count > 1
-  let level = if has_disallowed {
-    RestrictionLevel::Unrestricted
-  } else if count <= 1 {
-    RestrictionLevel::SingleScript
-  } else if is_cjk_script_set(found) {
-    RestrictionLevel::HighlyRestrictive
-  } else if count == 2 &&
-    (
-      (contains_script(found, Latin) && contains_script(found, Arabic)) ||
-      (contains_script(found, Latin) && contains_script(found, Hebrew))
-    ) {
-    RestrictionLevel::ModeratelyRestrictive
-  } else {
-    let mut all_rec = true
-    for s in found {
-      if !is_recommended_script(s) {
-        all_rec = false
-      }
-    }
-    if all_rec && count > 0 {
-      RestrictionLevel::MinimallyRestrictive
-    } else {
-      RestrictionLevel::Unrestricted
-    }
-  }
+  let is_mixed = is_mixed_script_resolved(input)
+  let level = classify_restriction(input, is_mixed)
   { primary_script: primary, scripts: found, is_mixed, level, }
 }
 
 ///|
-fn is_cjk_script_set(scripts : Array[Script]) -> Bool {
-  let mut japanese = true
-  let mut korean = true
-  for script in scripts {
-    if script != Latin &&
-      script != Han &&
-      script != Hiragana &&
-      script != Katakana {
-      japanese = false
+/// UTS #39 revision 30 section 5.2, using the literal Allowed profile.
+fn classify_restriction(input : String, is_mixed : Bool) -> RestrictionLevel {
+  let mut ascii = true
+  for ch in input {
+    let cp = ch.to_int()
+    if !@unicode.identifier_status_allowed(cp) {
+      return Unrestricted
     }
-    if script != Latin && script != Han && script != Hangul {
-      korean = false
+    ascii = ascii && cp <= 0x7F
+  }
+  if ascii {
+    return AsciiOnly
+  }
+  if !is_mixed {
+    return SingleScript
+  }
+  // Dropping sets that contain Latin leaves the candidates for the other
+  // script in a covering pair. Their intersection determines both levels.
+  if intersect_augmented_scripts(input, ignore_latin=true) is Scripts(scripts) {
+    if scripts.contains("Jpan") ||
+      scripts.contains("Hanb") ||
+      scripts.contains("Kore") {
+      return HighlyRestrictive
+    }
+    if scripts.any(is_moderate_partner) {
+      return ModeratelyRestrictive
     }
   }
-  japanese || korean
+  MinimallyRestrictive
+}
+
+///|
+/// UAX #31 revision 41, Table 5, excluding neutral scripts and Latin,
+/// Cyrillic, and Greek.
+fn is_moderate_partner(script : String) -> Bool {
+  script
+  is ("Arabic"
+  | "Armenian"
+  | "Bengali"
+  | "Bopomofo"
+  | "Devanagari"
+  | "Ethiopic"
+  | "Georgian"
+  | "Gujarati"
+  | "Gurmukhi"
+  | "Hangul"
+  | "Han"
+  | "Hebrew"
+  | "Hiragana"
+  | "Katakana"
+  | "Kannada"
+  | "Khmer"
+  | "Lao"
+  | "Malayalam"
+  | "Myanmar"
+  | "Oriya"
+  | "Sinhala"
+  | "Tamil"
+  | "Telugu"
+  | "Thaana"
+  | "Thai"
+  | "Tibetan")
 }
 
 ///|
 pub fn is_single_script(input : String) -> Bool {
-  let res = analyze_scripts(input)
-  res.level == RestrictionLevel::SingleScript
+  !is_mixed_script_resolved(input)
 }
 
 ///|
 pub fn is_mixed_script(input : String) -> Bool {
-  let res = analyze_scripts(input)
-  res.is_mixed
+  is_mixed_script_resolved(input)
 }
 
 ///|
 pub fn get_restriction_level(input : String) -> RestrictionLevel {
-  let res = analyze_scripts(input)
-  res.level
+  classify_restriction(input, is_mixed_script_resolved(input))
 }

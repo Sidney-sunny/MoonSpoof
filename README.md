@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://mooncakes.io/modules/Sidney-sunny/moonspoof"><img alt="Mooncakes" src="https://img.shields.io/badge/mooncakes.io-Sidney--sunny%2Fmoonspoof-ff813f?style=flat-square" /></a>
   <a href="https://github.com/Sidney-sunny/MoonSpoof"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-Sidney--sunny%2FMoonSpoof-181717?style=flat-square&logo=github" /></a>
-  <img alt="Version 0.2.0" src="https://img.shields.io/badge/Version-0.2.0-334155?style=flat-square" />
+  <img alt="Version 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-334155?style=flat-square" />
   <img alt="Unicode 16.0" src="https://img.shields.io/badge/Unicode-16.0.0-334155?style=flat-square" />
   <img alt="UTS #39" src="https://img.shields.io/badge/Standard-UTS_%2339-334155?style=flat-square" />
   <img alt="Targets WASM JS Native" src="https://img.shields.io/badge/Targets-WASM_%7C_JS_%7C_Native-334155?style=flat-square" />
@@ -36,13 +36,13 @@
 | --- | --- | --- |
 | Unicode 16.0 NFD and full default case folding | Codepoint, script, raw mapping target and risk rules | Hash buckets using the same keys as pair comparison |
 | Default ignorables and application fullwidth folding | Bidi/control detection and configurable identifier policy | Stable first-seen order; duplicates retained |
-| Pure MoonBit; JS, WASM and native targets | Limited script categories; explicit standards gaps | No pairwise comparison of every name |
+| Pure MoonBit, with JS, WASM and native targets | Resolved script sets and six restriction levels | One key computation per input |
 
-MoonSpoof implements selected UTS #39 mechanisms, not full conformance. Risk signals do not establish malicious intent. See [scope and compatibility](docs/SPECIFICATION.md).
+Pair comparison and batch grouping use an application key computed in logical character order. The key includes fullwidth folding and repeated mapping. Restriction levels use the §5.2 algorithm with Unicode 16.0 `Identifier_Status=Allowed` checked on the original codepoints. Compare actual results with standard LTR skeletons and shared-script cases. [Scope and comparison cases](docs/REVIEW_EVIDENCE.md)
 
 ## Development direction
 
-The project has passed preliminary review, as reported by the owner. A runnable account-registration reference integration demonstrates decisions, versioned snapshots, and index migration through the public MoonBit API. Complete script properties, resolved script sets, an opt-in Identifier_Status filter and [decimal mixing checks](docs/NUMBER_SYSTEMS.md) are available; [pinned ICU comparisons](docs/REFERENCE_COMPARISON.md) document exact differences and mechanism coverage. The [roadmap](ROADMAP.md) records completed 0.2.0 release gates; a repository example does not establish external application adoption.
+The account-registration example demonstrates decisions, versioned snapshots, and index migration through the public MoonBit API. The [pinned ICU comparisons](docs/REFERENCE_COMPARISON.md) record exact differences and mechanism coverage. The [roadmap](ROADMAP.md) records the release and integration milestones.
 
 ## Run the registration integration
 
@@ -61,7 +61,7 @@ pnpm --dir playground install --frozen-lockfile
 pnpm --dir playground dev
 ```
 
-Open the URL printed by Vite. Chinese is the default; EN / 中文 switches the entire interface. The browser runs freshly compiled MoonBit JavaScript in a worker and keeps inputs on the device. Compare identifiers, inspect character evidence, scan lists, and examine bidi rendering. The competitor matrix cites official ICU and confusable_homoglyphs APIs and makes no performance ranking.
+Open the URL printed by Vite. Chinese is the default and EN / 中文 switches the interface. The browser loads a MoonBit WebAssembly binary into a worker and keeps inputs on the device. Compare identifiers, inspect character evidence and restriction levels, scan lists, and examine bidi rendering.
 
 ```powershell
 moon run cmd/main
@@ -71,7 +71,7 @@ moon run cmd/main
 
 ## Quickstart
 
-Acceptance audit: [English](docs/ACCEPTANCE.md) / [中文](docs/ACCEPTANCE_zh.md). Development and CI use `moonc 0.10.18+6c83a7f62`; the registry provides [0.2.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof). [GitHub Release](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0) includes verified source, engine and site archives. See [third-party notices](THIRD_PARTY_NOTICES.md).
+Development and CI use `moonc 0.10.20+65efd5b93`, the official `latest` verified on 2026-11-14. See the [toolchain compatibility record](docs/TOOLCHAIN_COMPATIBILITY.md) for the tested backends and reproduction commands. This release is [0.3.0 on Mooncakes](https://mooncakes.io/modules/Sidney-sunny/moonspoof). The [0.2.0 release archives](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0) retain their original 0.10.18 build evidence. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ### 1. Add Dependency
 
@@ -144,7 +144,7 @@ let level = @moonspoof.get_restriction_level("p\u0430ypal") // MinimallyRestrict
 
 ## Security boundary
 
-The legacy diagnostics expose eleven script categories plus Unknown. Additive [complete script and Script_Extensions APIs](docs/UNICODE_PROPERTIES.md) provide Unicode-backed lookups and resolved sets. An opt-in literal Identifier_Status filter is available; default policies remain unchanged. Separate [decimal-system checks](docs/NUMBER_SYSTEMS.md) operate on raw Nd digits. Canonical-equivalence closure for the status filter and bidi skeleton reordering remain unimplemented. Identifier policies are configurable application checks, not full Unicode identifier syntax validation. Fullwidth folding and repeated normalization to stable keys are application extensions.
+`get_restriction_level` uses all six levels of UTS #39 §5.2 with the Unicode 16.0 literal `Identifier_Status=Allowed` profile and augmented `Script_Extensions`. The same resolved sets drive mixed-script diagnostics and the default mixed-script policy. See the [API and compatibility notes](docs/UNICODE_PROPERTIES.md). The configurable identifier policy, literal status filter, and [decimal-system checks](docs/NUMBER_SYSTEMS.md) can be combined with application syntax rules.
 
 Sensitive and folded keys are separate policies: `I` / `l` can match in the sensitive mode while differing in folded mode. Stored keys should carry a library/data version and be recomputed after changing versions. [API contracts](docs/API_SPECIFICATION.md) describe the corrected behavior.
 
@@ -172,11 +172,15 @@ Sensitive and folded keys are separate policies: `I` / `l` can match in the sens
 <details>
 <summary><strong>Building and Testing from Source</strong></summary>
 
-Requires MoonBit CLI toolchain (`moon`). CI, Pages, and the Copilot setup install the compiler version recorded in [`.moon-version`](.moon-version), currently `0.10.18+6c83a7f62`. Use the same version for regeneration and formatting; toolchain upgrades require reviewing generated source and interface changes together.
+Requires the MoonBit CLI toolchain (`moon`). Follow the [official installation instructions](https://www.moonbitlang.com/download/); set `MOONBIT_INSTALL_VERSION` to the value in [`.moon-version`](.moon-version) to reproduce the reviewed compiler (`0.10.20+65efd5b93`). Record `moon version --all` after installation. Use the same version for regeneration and formatting.
+
+The library and both CLI examples are tested on WASM, JavaScript (Node.js 22.22.1), and native. The showcase build packages the WebAssembly binary with pnpm 11.14.0 and the committed dependency lockfile. CI checks all three targets on Ubuntu with the pinned compiler and official `latest`. Pages and Copilot use the pin.
 
 ```powershell
 # Check project compilation
+moon version --all
 moon check
+moon build
 
 # Execute unit and property tests
 moon test
@@ -186,6 +190,7 @@ pnpm --dir playground run check
 
 # Run CLI demonstration
 moon run cmd/main
+moon run cmd/registration
 ```
 
 Unicode tables are generated from nine checksum-recorded sources. To reproduce official NFD and mapping checks, run `python tools/data-generator/generate.py`, `moon info`, `moon fmt`, then `pnpm --dir playground run verify:unicode`. Node checks always rebuild the engine first. The library has no third-party runtime dependencies.

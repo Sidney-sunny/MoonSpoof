@@ -1,4 +1,4 @@
-"""Package a clean, stamped 0.2.0 build; verify downloaded bundles without Git.
+"""Package a clean, stamped MoonSpoof build; verify downloaded bundles without Git.
 
 Run with `uv run --no-project python tools/package-release.py --commit HEAD`.
 Verification: `uv run --no-project python tools/package-release.py --verify DIR`.
@@ -16,7 +16,8 @@ import subprocess
 import zipfile
 
 
-VERSION = "0.2.0"
+RELEASE_VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
+REVIEWED_COMPILERS = {"0.10.18+6c83a7f62", "0.10.20+65efd5b93"}
 MODULE = "Sidney-sunny/moonspoof"
 LICENSE_PATHS = (
     "LICENSE",
@@ -25,6 +26,9 @@ LICENSE_PATHS = (
     "licenses/Manrope-OFL-1.1.txt",
 )
 BUILD_INFO = "build-info.json"
+WASM_ENGINE = "moonspoof.wasm"
+WASM_SOURCE = "src/bindings/browser/moon.pkg"
+WASM_LOADER = "playground/src/engine/wasm.mjs"
 SITE_FILES = "site-files.json"
 MANIFEST = "RELEASE_MANIFEST.json"
 CHECKSUMS = "SHA256SUMS"
@@ -132,15 +136,17 @@ def metadata_from_source(files, commit, epoch):
         return files[name].decode("utf-8-sig")
 
     config = required("moon.mod")
-    for key, expected in (("name", MODULE), ("version", VERSION)):
-        values = re.findall(rf'^\s*{key}\s*=\s*"([^"]+)"\s*$', config, re.MULTILINE)
-        if values != [expected]:
-            raise ValueError(f"Source {key} must be {expected}")
-    if json.loads(required("playground/package.json")).get("version") != VERSION:
-        raise ValueError(f"Playground version must be {VERSION}")
+    if re.findall(r'^\s*name\s*=\s*"([^"]+)"\s*$', config, re.MULTILINE) != [MODULE]:
+        raise ValueError(f"Source name must be {MODULE}")
+    versions = re.findall(r'^\s*version\s*=\s*"([^"]+)"\s*$', config, re.MULTILINE)
+    if len(versions) != 1 or not RELEASE_VERSION.fullmatch(versions[0]):
+        raise ValueError("Source must declare one numeric MAJOR.MINOR.PATCH release version")
+    version = versions[0]
+    if json.loads(required("playground/package.json")).get("version") != version:
+        raise ValueError(f"Playground version must be {version}")
     compiler = required(".moon-version").strip()
-    if not re.fullmatch(r"0\.10\.18\+[0-9a-f]+", compiler):
-        raise ValueError("Source must pin the reviewed 0.10.18 compiler")
+    if compiler not in REVIEWED_COMPILERS:
+        raise ValueError("Source must pin a reviewed compiler")
     unicode_version = json.loads(required("tools/data-generator/sources.json")).get("unicode_version")
     unicode_source = required("src/unicode/types.mbt")
     runtime_unicode = re.search(
@@ -155,7 +161,7 @@ def metadata_from_source(files, commit, epoch):
         if not required(name).strip():
             raise ValueError(f"Empty license file: {name}")
     return {
-        "schema": 1, "module": MODULE, "version": VERSION,
+        "schema": 1, "module": MODULE, "version": version,
         "compiler_pin": compiler, "unicode_version": unicode_version,
         "commit": commit, "source_date_epoch": int(epoch),
     }
@@ -237,7 +243,22 @@ def validate_site_files(site, metadata, added_licenses=()):
         raise ValueError("Site contains files absent from its stamped manifest")
 
 
-def assemble(source, metadata, engine, stamp_bytes, site):
+def validate_wasm(stamp, source, engine_files, site):
+    wasm = engine_files.get(WASM_ENGINE)
+    digest = stamp.get("wasm_sha256")
+    if WASM_SOURCE not in source and wasm is None and digest is None:
+        return  # Releases built before the browser switched to Wasm.
+    if (wasm is None or not wasm.startswith(b"\x00asm\x01\x00\x00\x00")
+            or digest != sha256(wasm)):
+        raise ValueError("WebAssembly engine SHA-256 does not match its provenance")
+    if WASM_LOADER not in source or engine_files.get("wasm.mjs") != source[WASM_LOADER]:
+        raise ValueError("WebAssembly loader differs from the archived source")
+    files = json.loads(site[SITE_FILES])["files"]
+    if not any(name.endswith(".wasm") and site.get(name) == wasm for name in files):
+        raise ValueError("Site is missing the verified WebAssembly engine")
+
+
+def assemble(source, metadata, engine, stamp_bytes, site, wasm=None):
     stamp = json.loads(stamp_bytes)
     validate_stamp(stamp, metadata, engine)
     if site.get(BUILD_INFO) != stamp_bytes:
@@ -250,18 +271,23 @@ def assemble(source, metadata, engine, stamp_bytes, site):
     for name, contents in licenses.items():
         if name in site and site[name] != contents:
             raise ValueError(f"Site notice differs from source: {name}")
-    prefix = f"moonspoof-{VERSION}/"
+    version = metadata["version"]
+    prefix = f"moonspoof-{version}/"
     source_files = {prefix + name: contents for name, contents in source.items()}
     if prefix + BUILD_INFO in source_files:
         raise ValueError("Source already contains a reserved build-info.json")
     source_files[prefix + BUILD_INFO] = stamp_bytes
     engine_files = {"moonspoof.js": engine, BUILD_INFO: stamp_bytes, **licenses}
+    if wasm is not None:
+        engine_files[WASM_ENGINE] = wasm
+        engine_files["wasm.mjs"] = source.get(WASM_LOADER)
+    validate_wasm(stamp, source, engine_files, site)
     site_files = {**site, **licenses}
     payloads = {"source": source_files, "engine": engine_files, "site": site_files}
     artifacts = {}
     blobs = {}
     for kind, files in payloads.items():
-        name = f"moonspoof-{VERSION}-{kind}.zip"
+        name = f"moonspoof-{version}-{kind}.zip"
         blob = write_zip(files)
         blobs[name] = blob
         artifacts[name] = {
@@ -287,18 +313,20 @@ def create_release(root, revision="HEAD", output=None):
     actual_compiler = subprocess.check_output(["moonc", "-v"], text=True, encoding="utf-8").strip()
     engine_path = root / "playground/src/generated/moonspoof.js"
     stamp_path = engine_path.parent / BUILD_INFO
-    if engine_path.is_symlink() or stamp_path.is_symlink():
+    wasm_path = engine_path.parent / WASM_ENGINE
+    if any(path.is_symlink() for path in (engine_path, stamp_path, wasm_path)):
         raise ValueError("Engine and provenance files cannot be symlinks")
     engine = engine_path.read_bytes()
     stamp_bytes = stamp_path.read_bytes()
     if json.loads(stamp_bytes).get("compiler") != actual_compiler:
         raise ValueError("Current compiler differs from the build provenance")
-    blobs = assemble(source, metadata, engine, stamp_bytes, collect_site(root / "playground/dist"))
+    wasm = wasm_path.read_bytes() if WASM_SOURCE in source else None
+    blobs = assemble(source, metadata, engine, stamp_bytes, collect_site(root / "playground/dist"), wasm)
     # Refuse concurrent edits occurring while the inputs were read.
     _, final_metadata = read_source(root, revision)
     if final_metadata != metadata:
         raise ValueError("Source commit changed while packaging")
-    destination = Path(output).resolve() if output else root / "_build/releases" / f"v{VERSION}"
+    destination = Path(output).resolve() if output else root / "_build/releases" / f"v{metadata['version']}"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.mkdir()  # Exclusive reservation; never overwrite an earlier release.
     for name, contents in blobs.items():
@@ -328,10 +356,12 @@ def verify_release(directory):
         if path.is_symlink() or sha256(path.read_bytes()) != digest:
             raise ValueError(f"SHA-256 mismatch: {name}")
     manifest = json.loads((directory / MANIFEST).read_bytes())
-    if manifest.get("version") != VERSION or manifest.get("module") != MODULE or manifest.get("schema") != 1:
+    version = manifest.get("version")
+    if (not isinstance(version, str) or not RELEASE_VERSION.fullmatch(version)
+            or manifest.get("module") != MODULE or manifest.get("schema") != 1):
         raise ValueError("Unexpected release manifest metadata")
     artifacts = manifest.get("artifacts", {})
-    expected_names = {f"moonspoof-{VERSION}-{kind}.zip" for kind in ("source", "engine", "site")}
+    expected_names = {f"moonspoof-{version}-{kind}.zip" for kind in ("source", "engine", "site")}
     if set(artifacts) != expected_names or set(checksums) != expected_names | {MANIFEST}:
         raise ValueError("Release must contain exactly source, engine, site and manifest checksums")
     if {path.name for path in directory.iterdir()} != expected_names | {MANIFEST, CHECKSUMS}:
@@ -339,14 +369,14 @@ def verify_release(directory):
     payloads = {}
     for name, record in artifacts.items():
         blob = (directory / name).read_bytes()
-        kind = name.removeprefix(f"moonspoof-{VERSION}-").removesuffix(".zip")
+        kind = name.removeprefix(f"moonspoof-{version}-").removesuffix(".zip")
         files = read_zip(blob)
         if record.get("kind") != kind or record.get("size") != len(blob) or record.get("sha256") != sha256(blob):
             raise ValueError(f"Artifact metadata mismatch: {name}")
         if record.get("files") != {entry: sha256(contents) for entry, contents in files.items()}:
             raise ValueError(f"Artifact entry hashes mismatch: {name}")
         payloads[kind] = files
-    prefix = f"moonspoof-{VERSION}/"
+    prefix = f"moonspoof-{version}/"
     if not all(name.startswith(prefix) for name in payloads["source"]):
         raise ValueError("Source archive must use the release prefix")
     source = {name.removeprefix(prefix): contents for name, contents in payloads["source"].items()}
@@ -367,12 +397,14 @@ def verify_release(directory):
                 raise ValueError(f"Bundled license mismatch: {kind}/{name}")
     if "moonspoof.js" not in payloads["engine"] or "index.html" not in payloads["site"]:
         raise ValueError("Missing engine or site entry point")
-    validate_stamp(json.loads(stamp_bytes), metadata, payloads["engine"]["moonspoof.js"])
-    if manifest.get("compiler") != json.loads(stamp_bytes)["compiler"]:
+    stamp = json.loads(stamp_bytes)
+    validate_stamp(stamp, metadata, payloads["engine"]["moonspoof.js"])
+    if manifest.get("compiler") != stamp["compiler"]:
         raise ValueError("Manifest compiler differs from build provenance")
     for name in payloads["site"]:
         check_source_path(name)
     validate_site_files(payloads["site"], metadata, added_licenses=license_files(source))
+    validate_wasm(stamp, source, payloads["engine"], payloads["site"])
     return manifest
 
 
@@ -388,7 +420,7 @@ def main():
             print(f"Verified MoonSpoof {manifest['version']} ({manifest['commit']})")
         else:
             destination = create_release(Path(__file__).resolve().parent.parent, args.commit, args.output)
-            print(f"Created and verified MoonSpoof {VERSION}: {destination}")
+            print(f"Created and verified MoonSpoof release: {destination}")
     except (ValueError, OSError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Release packaging failed: {error}\n")
 

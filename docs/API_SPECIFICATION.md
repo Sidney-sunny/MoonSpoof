@@ -10,20 +10,20 @@ This document defines the public API contracts, input/output types, invariants, 
 
 All public APIs are exposed at the root package level under module `Sidney-sunny/moonspoof`.
 
-`get_library_version() -> String` returns `"0.2.0"` for release metadata. The registration reference uses it in versioned indexes; see [0.2.0 migration notes](RELEASE_0.2.0.md). Unicode data version remains a separate `get_unicode_version()` result.
+`get_library_version() -> String` returns `"0.3.0"` for release metadata. The registration reference uses it in versioned indexes. Unicode data version comes from `get_unicode_version()`.
 
 The opt-in `get_decimal_zero`, `get_decimal_systems`, `has_mixed_numbers`, and `validate_number_systems` APIs, including typed scalar evidence and migration requirements, are specified in [decimal number system contracts](NUMBER_SYSTEMS.md).
 
 ### 1.1 `skeleton`
 
-Computes the stable application skeleton using pinned Unicode 16.0 NFD, default-ignorable removal and confusable mappings. Fullwidth folding and stabilization are application extensions; see [implementation scope](SPECIFICATION.md).
+Computes a stable application key using Unicode 16.0 NFD, default-ignorable removal, confusable mappings, fullwidth folding and repeated normalization and mapping. The key uses logical character order. See [the bidi comparison](REVIEW_EVIDENCE.md#bidirectional-text).
 
 ```moonbit
 pub fn skeleton(input : String) -> String
 ```
 
 - **Parameters**: `input : String` — The raw Unicode input string.
-- **Returns**: `String` — The normalized visual skeleton string.
+- **Returns**: `String` — The normalized application key for comparing or indexing strings.
 - **Invariants**:
   - Deterministic and pure function.
   - An empty input string returns `""`.
@@ -33,7 +33,7 @@ pub fn skeleton(input : String) -> String
 
 ### 1.2 `are_confusable`
 
-Determines whether two strings are visually confusable under UTS #39 skeleton equivalence.
+Compares the two strings for equality under `skeleton`, the case-sensitive application key.
 
 ```moonbit
 pub fn are_confusable(a : String, b : String) -> Bool
@@ -65,7 +65,7 @@ pub fn skeleton_case_folded(input : String) -> String
 
 ### 1.4 `analyze_scripts`
 
-Analyzes the Unicode scripts present in an identifier and evaluates its restriction level as a scoped estimate, without full Script_Extensions or Identifier_Status prerequisites.
+Evaluates the resolved script set and the UTS #39 §5.2 restriction level with the literal Allowed profile.
 
 ```moonbit
 pub fn analyze_scripts(input : String) -> ScriptAnalysis
@@ -75,8 +75,8 @@ pub fn analyze_scripts(input : String) -> ScriptAnalysis
 - **Returns**: `ScriptAnalysis`:
   - `primary_script : Script` — The first recognized non-Common/non-Inherited script, or Common if none.
   - `scripts : Array[Script]` — Distinct recognized scripts, excluding Common, Inherited and Unknown.
-  - `is_mixed : Bool` — `true` if more than one distinct script is detected.
-  - `level : RestrictionLevel` — Evaluated restriction level (`SingleScript`, `HighlyRestrictive`, `ModeratelyRestrictive`, `MinimallyRestrictive`, `Unrestricted`).
+  - `is_mixed : Bool` — `true` if the augmented Script_Extensions intersection is empty.
+  - `level : RestrictionLevel` — `AsciiOnly`, `SingleScript`, `HighlyRestrictive`, `ModeratelyRestrictive`, `MinimallyRestrictive`, or `Unrestricted`.
 
 ---
 
@@ -152,7 +152,7 @@ pub fn find_confusable_groups_ignore_case(names : Array[String]) -> Array[Confus
 
 ## 2. Type Definitions
 
-The additive full-script APIs `get_unicode_script`, `get_script_extensions`, `resolve_script_set`, and `is_mixed_script_resolved`, including `ScriptSet::All` versus an empty intersection, are specified in [Unicode property contracts](UNICODE_PROPERTIES.md). Legacy `ScriptAnalysis` and restriction estimates retain their existing behavior.
+See [Unicode property contracts](UNICODE_PROPERTIES.md) for `get_unicode_script`, `get_script_extensions`, `resolve_script_set`, and `is_mixed_script_resolved`, including `ScriptSet::All` versus an empty intersection.
 
 The same document specifies `get_identifier_status` and the opt-in `validate_identifier_status`, with typed first-failure evidence and the explicit literal-codepoint/canonical-closure boundary. Existing `IdentifierProfile` fields and defaults are unchanged.
 
@@ -191,6 +191,7 @@ pub(all) enum Script {
 
 ```moonbit
 pub(all) enum RestrictionLevel {
+  AsciiOnly
   SingleScript
   HighlyRestrictive
   ModeratelyRestrictive

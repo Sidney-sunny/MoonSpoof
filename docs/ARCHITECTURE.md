@@ -2,13 +2,13 @@
 
 [Chinese](ARCHITECTURE_zh.md)
 
-The root package is a stable facade over five pure MoonBit packages. The browser ABI serializes this same engine into JSON; React supplies presentation and lifecycle management. Browser execution uses the JavaScript target in a dedicated worker. WASM and native remain separate compiler targets.
+The root package is a facade over five pure MoonBit packages. The browser runs the linear-memory WebAssembly build inside a dedicated worker and receives JSON results from the same engine used by the CLI and library.
 
 ```mermaid
 flowchart TD
     Data[Unicode 16.0 source files and hashes] --> Generator[Python table generator]
     Generator --> Unicode[Unicode NFD, folding, ignorables]
-    Generator --> Script[Limited script lookup]
+    Generator --> Script[Complete script lookup and restriction detection]
     Generator --> Confusable[Confusable table and stable keys]
     Unicode --> Confusable
     Unicode --> Security[Rules and custom policies]
@@ -19,7 +19,7 @@ flowchart TD
     Batch --> Facade
     Facade --> CLI[CLI demonstration]
     Facade --> ABI[Typed JSON web ABI]
-    ABI --> Worker[Generated JS in Web Worker]
+    ABI --> Worker[WebAssembly engine in Web Worker]
     Worker --> UI[Bilingual React showcase]
 ```
 
@@ -28,11 +28,12 @@ flowchart TD
 | Boundary | Responsibility |
 | --- | --- |
 | src/unicode | Pinned NFD, combining classes, full default folding, ignorable ranges, bidi detection |
-| src/script | Script property binary search, first-recognized primary script, restriction estimates |
+| src/script | Resolved script sets, six restriction levels, compatibility script enum |
 | src/confusable | Table lookup, application extensions, stable sensitive and folded keys |
 | src/security | Structured character evidence, risk rules, configurable identifier checks |
 | src/batch | Shared key-based grouping; first-seen group and member order |
 | src/bindings/web | Core JSON serialization, common report schema, exported string ABI |
+| src/bindings/browser | Integer-only ABI for transferring Unicode input and JSON output across the Wasm boundary |
 | playground/src/engine | Request validation, worker dispatch, correlation, timeout and retry lifecycle |
 | playground/src/components | Controlled inputs and display of actual engine results |
 
@@ -42,7 +43,7 @@ Batch computation builds one hash bucket per key rather than comparing every pai
 
 ## Build and browser lifecycle
 
-`tools/build-engine.mjs` compiles `src/bindings/web` with `moon build --target js --release` and copies the generated module into ignored `playground/src/generated/`. Both dev and production scripts regenerate it. No checked-in compiled engine can silently become stale.
+`tools/build-engine.mjs` builds `src/bindings/browser` with `moon build --target wasm --release` and separately builds the standalone JavaScript ABI for compatibility and reference tools. Vite packages the `.wasm` file with the site and the worker instantiates it before reporting readiness. The site manifest verifies the packaged `.wasm` against the compiler output.
 
 The UI creates one EngineClient. It lazily boots a module worker, waits for its ready signal, and associates replies with request IDs. Startup and request deadlines are 30 seconds. A startup, transport, or timeout failure rejects pending requests and terminates the worker; a later retry creates another worker. Components match results to current inputs and discard obsolete completions. Switching tools or language preserves entered values. All tab panels remain mounted with unique input IDs and hidden inactive content.
 

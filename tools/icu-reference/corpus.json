@@ -29,6 +29,10 @@
     {"id":"bidi-control","input":"abc\u202e.txt","differences":{
       "bidiLtrSkeleton":{"icu":"abctxt.","moonspoof":"abc.txt","reason":"bidi-deferred"}
     }},
+    {"id":"uts39-ltr-pair-one","input":"A1<\u05e9\u05c2","differences":{}},
+    {"id":"uts39-ltr-pair-two","input":"\u0391\u05e9\u05ba>1","differences":{
+      "bidiLtrSkeleton":{"icu":"Al<\u05e9\u0307","moonspoof":"A\u05e9\u0307>l","reason":"bidi-deferred"}
+    }},
     {"id":"hebrew-order","input":"A1\u05d0","differences":{}},
     {"id":"arabic-order","input":"\u0627\u062812","differences":{
       "bidiLtrSkeleton":{"icu":"l2\u0628l","moonspoof":"l\u0628l2","reason":"bidi-deferred"}

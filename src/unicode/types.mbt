@@ -1,16 +1,18 @@
 // Unicode types, general categories, and codepoint properties
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct UnicodeVersion {
   major : Int32
   minor : Int32
   update : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub let unicode_version : UnicodeVersion = { major: 16, minor: 0, update: 0, }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GeneralCategory {
   Letter
   Mark
@@ -19,7 +21,7 @@ pub(all) enum GeneralCategory {
   Symbol
   Separator
   Other
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn get_general_category(cp : Int32) -> GeneralCategory {
@@ -50,6 +52,7 @@ pub fn get_general_category(cp : Int32) -> GeneralCategory {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct CharInfo {
   codepoint : Int32
   char : Char
@@ -57,7 +60,7 @@ pub(all) struct CharInfo {
   category : GeneralCategory
   is_invisible : Bool
   is_bidi_control : Bool
-} derive(Debug)
+}
 
 ///|
 pub fn is_ascii(cp : Int32) -> Bool {

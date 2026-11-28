@@ -1,6 +1,7 @@
 import {
   "Sidney-sunny/moonspoof",
-  "Sidney-sunny/moonspoof/examples/registration",
+  "Sidney-sunny/moonspoof/examples/registration" @registry,
+  "moonbitlang/core/json",
 }
 
 pkgtype(kind: "executable")

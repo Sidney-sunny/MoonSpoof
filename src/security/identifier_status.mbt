@@ -1,21 +1,24 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum IdentifierStatus {
   Allowed
   Restricted
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct IdentifierStatusIssue {
   codepoint_index : Int32
   codepoint : Int32
   codepoint_hex : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum IdentifierStatusError {
   Empty
   RestrictedCharacter(IdentifierStatusIssue)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Exact Unicode property; this does not validate identifier grammar.

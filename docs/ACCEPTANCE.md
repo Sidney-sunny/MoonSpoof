@@ -4,13 +4,17 @@
 
 Checked 2026-10-30 with `moonc v0.10.18+6c83a7f62` and `moon 0.1.20261028`. This repository report records engineering evidence against the owner's nine requirements; it is not a submission form or official acceptance.
 
+This is the original release audit. Current source uses the newer compiler documented in the [2026-11-14 compatibility record](TOOLCHAIN_COMPATIBILITY.md); use the `v0.2.0` tag for the original pin and reproduction commands below.
+
+For the current package and re-review, see the [0.3.0 scope and comparison cases](REVIEW_EVIDENCE.md). It records actual application-key and restriction-level outputs, including where they differ from the standard LTR skeleton or canonical-equivalence profile. The results below are for the October 0.2.0 release.
+
 ## Result against the nine requirements
 
 All nine requirements now have engineering verification evidence for 0.2.0. Mooncakes 0.2.0 is published and independently installed on WASM/JS with its upstream notices verified; the [GitHub release](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0) and annotated tag point to `a30e36f969c221efc443bc9f1788f021dd7f6891`. Downloaded release assets independently passed manifest/checksum verification. The earlier 0.1.0 notice gap is resolved by the new version, without overwriting 0.1.0. This does not establish official acceptance.
 
 | Requirement | Status | Reproducible evidence |
 | --- | --- | --- |
-| 1. Primarily MoonBit; compiler at least 0.10.16 | Pass at requested 0.10.18 | [.moon-version](../.moon-version) pins `0.10.18+6c83a7f62`; [version gate](../tools/verify-toolchain.py) checks the actual compiler. Core algorithms, facade and integration are MoonBit, with 43 tracked source/test files |
+| 1. Primarily MoonBit; compiler at least 0.10.16 | Pass at requested 0.10.18 | [Release .moon-version](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.2.0/.moon-version) pins `0.10.18+6c83a7f62`; the release version gate checks the actual compiler. Core algorithms, facade and integration are MoonBit, with 43 tracked source/test files |
 | 2. Public GitHub, clear history | Pass | [Repository](https://github.com/Sidney-sunny/MoonSpoof), [commits](https://github.com/Sidney-sunny/MoonSpoof/commits/main/); uploads verify `Sidney-sunny` authentication, author and committer |
 | 3. Clear structure and core behavior | Pass within stated scope | [Implementation scope](SPECIFICATION.md), [API](API_SPECIFICATION.md), 99 MoonBit tests; no full UTS #39 claim |
 | 4. README, installation, usage and examples | Pass | [README](../README.md), [Chinese guide](README_zh.md); `moon add Sidney-sunny/moonspoof` and the public import exercised in a separate module |

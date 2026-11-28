@@ -1,33 +1,37 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum KeyPolicy {
   Sensitive
   Folded
-} derive(Eq, Debug)
+}
 
 ///|
 /// Metadata belongs to the index, not just its documentation.
+#derive(Eq, Debug)
 pub(all) struct IndexVersion {
   library_version : String
   unicode_version : String
   key_policy : KeyPolicy
   application_policy_version : String
   profile : @moonspoof.IdentifierProfile
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct StoredIdentifier {
   name : String
   key : String
   version : IndexVersion
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) enum Decision {
   Accepted(StoredIdentifier)
   Duplicate(StoredIdentifier)
   Collision(StoredIdentifier, @moonspoof.DiagnosticReport)
   Rejected(String, @moonspoof.DiagnosticReport)
-} derive(Debug)
+}
 
 ///|
 /// Single-process reference store; a production database needs atomic enforcement.

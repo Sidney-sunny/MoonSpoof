@@ -1,5 +1,3 @@
-import * as abi from '../generated/moonspoof.js';
-
 export const LIMITS = Object.freeze({ identifier: 512, batchCharacters: 200_000, batchNames: 5_000 });
 
 function identifier(text) {
@@ -8,7 +6,17 @@ function identifier(text) {
   return text;
 }
 
-export function execute(operation, args) {
+function trimBatchEntry(text) {
+  // Match MoonBit's default trim after splitting on newline, CR and comma.
+  const isPadding = character => character === ' ' || character === '\t';
+  let start = 0;
+  let end = text.length;
+  while (start < end && isPadding(text[start])) start++;
+  while (end > start && isPadding(text[end - 1])) end--;
+  return text.slice(start, end);
+}
+
+export function execute(abi, operation, args) {
   if (!args || typeof args !== 'object') throw new TypeError('Missing operation arguments.');
   switch (operation) {
     case 'compare': {
@@ -26,7 +34,7 @@ export function execute(operation, args) {
     case 'batch': {
       if (typeof args.input !== 'string') throw new TypeError('The identifier list must be text.');
       if (args.input.length > LIMITS.batchCharacters) throw new RangeError('Use at most 200,000 characters per scan.');
-      const names = args.input.split(/[\n\r,]/).map(text => text.trim()).filter(Boolean);
+      const names = args.input.split(/[\n\r,]/).map(trimBatchEntry).filter(Boolean);
       if (names.length > LIMITS.batchNames) throw new RangeError('Use at most 5,000 identifiers per scan.');
       names.forEach(identifier);
       return JSON.parse(abi.spoof_batch_scan_with_options(args.input, args.ignoreCase === true));

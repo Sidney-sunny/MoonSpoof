@@ -2,7 +2,12 @@
 
 [English](../CHANGELOG.md)
 
-## 未发布
+## [0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof) — 2026-11-26
+
+- 使用增广 Script_Extensions 和 Unicode 16.0 原始 Allowed 配置评估六档限制等级。混合字系诊断与默认策略共用解析集合，穷举 `RestrictionLevel` 时需处理新增的 `AsciiOnly`。
+- 看板的比较、字符检查、双向诊断和批量扫描由 WebAssembly 执行，生产站点和发布产物包含二进制及校验值。
+- 将已验证工具链升级为官方 MoonBit `0.10.20+65efd5b93`（2026-11-14 验证的 latest），浏览器与 CLI 的 JSON 序列化改用 `@json.to_json`，通过官方格式化器迁移派生 trait 语法并再生成接口；已有发布归档仍可按原始编译器验证。
+- CI 对固定版本与官方 `latest` 执行所支持后端的检查、构建、测试和公开 API 示例，并每周定时检测兼容性；双语兼容记录提供实际工具链输出及复现命令。
 
 ## [0.2.0](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0) - 2026-10-30
 

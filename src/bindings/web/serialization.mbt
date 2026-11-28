@@ -6,29 +6,33 @@ fn report_json(
   detailed~ : Bool = false,
 ) -> Json {
   let fields : Map[String, Json] = {
-    "original": rep.original.to_json(),
-    "skeleton": rep.skeleton.to_json(),
-    "skeleton_case_folded": @moonspoof.skeleton_case_folded(rep.original).to_json(),
-    "risk_level": rep.risk_level.to_string().to_json(),
-    "primary_script": rep.script_analysis.primary_script.to_string().to_json(),
-    "is_mixed": rep.script_analysis.is_mixed.to_json(),
-    "restriction_level": rep.script_analysis.level.to_string().to_json(),
-    "rules_triggered": rep.rules_triggered.to_json(),
+    "original": @json.to_json(rep.original),
+    "skeleton": @json.to_json(rep.skeleton),
+    "skeleton_case_folded": @json.to_json(
+      @moonspoof.skeleton_case_folded(rep.original),
+    ),
+    "risk_level": @json.to_json(rep.risk_level.to_string()),
+    "primary_script": @json.to_json(
+      full_script_names(rep.original).get(0).unwrap_or("Common"),
+    ),
+    "is_mixed": @json.to_json(rep.script_analysis.is_mixed),
+    "restriction_level": @json.to_json(rep.script_analysis.level.to_string()),
+    "rules_triggered": @json.to_json(rep.rules_triggered),
   }
   if detailed {
     let chars = rep.char_diagnostics.map(fn(diag) {
       object_json({
-        "char": diag.char.to_string().to_json(),
-        "codepoint": diag.codepoint.to_json(),
-        "hex": diag.codepoint_hex.to_json(),
-        "script": diag.script.to_string().to_json(),
-        "is_invisible": diag.is_invisible.to_json(),
-        "is_bidi": diag.is_bidi.to_json(),
-        "is_confusable": diag.is_confusable.to_json(),
-        "confusable_target": diag.confusable_target.to_json(),
+        "char": @json.to_json(diag.char.to_string()),
+        "codepoint": @json.to_json(diag.codepoint),
+        "hex": @json.to_json(diag.codepoint_hex),
+        "script": @json.to_json(@moonspoof.get_unicode_script(diag.codepoint)),
+        "is_invisible": @json.to_json(diag.is_invisible),
+        "is_bidi": @json.to_json(diag.is_bidi),
+        "is_confusable": @json.to_json(diag.is_confusable),
+        "confusable_target": @json.to_json(diag.confusable_target),
       })
     })
-    fields.set("chars", chars.to_json())
+    fields.set("chars", @json.to_json(chars))
   }
   object_json(fields)
 }

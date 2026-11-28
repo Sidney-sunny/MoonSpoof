@@ -4,13 +4,17 @@
 
 2026-10-30 使用 `moonc v0.10.18+6c83a7f62`、`moon 0.1.20261028` 检查。本文按负责人提供的九项要求记录工程证据，是仓库文档，不是提交表格，也不代表官方已验收。
 
+本文保留原始发布检查结果；当前源码已更新工具链，详见 [2026-11-14 兼容记录](TOOLCHAIN_COMPATIBILITY_zh.md)。复现下列原始版本与命令时应检出 `v0.2.0` tag。
+
+复审请见 [0.3.0 实现范围与对照用例](REVIEW_EVIDENCE_zh.md)，其中列出应用混淆键与限制等级的实测输出，以及与标准 LTR 骨架和规范等价配置的差异。下文为十月发布的 `v0.2.0` 检查结果。
+
 ## 九项检查结果
 
 0.2.0 的九项要求均已有工程验证证据。Mooncakes 0.2.0 已发布，并在独立消费项目通过 WASM/JS 与上游声明检查；[GitHub Release](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0)及附注 tag 指向 `a30e36f969c221efc443bc9f1788f021dd7f6891`。下载的附件另行通过清单/校验值验证；原 0.1.0 的声明缺口已通过新版本解决，没有覆盖 0.1.0。这不代表官方已验收。
 
 | 要求 | 状态 | 可复现证据 |
 | --- | --- | --- |
-| 1. 主要使用 MoonBit，编译器不低于 0.10.16 | 按要求使用 0.10.18，通过 | [.moon-version](../.moon-version)固定 `0.10.18+6c83a7f62`；[版本检查](../tools/verify-toolchain.py)核对实际编译器。核心算法、门面、接入均为 MoonBit，共 43 个跟踪源码/测试文件 |
+| 1. 主要使用 MoonBit，编译器不低于 0.10.16 | 按要求使用 0.10.18，通过 | [发布版 .moon-version](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.2.0/.moon-version)固定 `0.10.18+6c83a7f62`，发布版检查脚本核对实际编译器。核心算法、门面、接入均为 MoonBit，共 43 个跟踪源码/测试文件 |
 | 2. GitHub 公开，提交清晰 | 通过 | [仓库](https://github.com/Sidney-sunny/MoonSpoof)、[提交历史](https://github.com/Sidney-sunny/MoonSpoof/commits/main/)；上传核对 `Sidney-sunny` 认证、作者及提交者 |
 | 3. 结构清晰，核心功能可用 | 在声明范围内通过 | [实现范围](SPECIFICATION_zh.md)、[API](API_SPECIFICATION_zh.md)、99 项 MoonBit 测试；不声明完整 UTS #39 合规 |
 | 4. README、安装、用法与样例 | 通过 | [README](../README.md)、[中文指南](README_zh.md)；独立模块实测 `moon add Sidney-sunny/moonspoof` 及公开导入 |

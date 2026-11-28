@@ -46,7 +46,7 @@ pub fn script_extensions(cp : Int32) -> Array[String] {
   } else {
     script_extension_values[index]
     .split(" ")
-    .map(fn(name) { name.to_string() })
+    .map(fn(name) { name.to_owned() })
     .collect()
   }
 }

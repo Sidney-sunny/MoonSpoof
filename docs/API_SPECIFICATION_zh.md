@@ -2,11 +2,11 @@
 
 [English](API_SPECIFICATION.md)
 
-`get_library_version() -> String` 返回发布身份 `"0.2.0"`；参考注册索引使用该值记录版本，详见 [0.2.0 迁移说明](RELEASE_0.2.0_zh.md)。Unicode 数据版本仍单独由 `get_unicode_version()` 返回。
+`get_library_version() -> String` 返回发布版本 `"0.3.0"`，供注册示例记录索引版本。Unicode 数据版本由 `get_unicode_version()` 返回。
 
 可选 `get_decimal_zero`、`get_decimal_systems`、`has_mixed_numbers` 和 `validate_number_systems` API、类型化标量证据及迁移要求见[十进制数字系统契约](NUMBER_SYSTEMS_zh.md)。
 
-新增完整字系 API `get_unicode_script`、`get_script_extensions`、`resolve_script_set`、`is_mixed_script_resolved` 及 `ScriptSet::All` 与空交集的区别，见 [Unicode 属性契约](UNICODE_PROPERTIES_zh.md)。旧 `ScriptAnalysis` 与限制等级估计保持原行为。
+`get_unicode_script`、`get_script_extensions`、`resolve_script_set`、`is_mixed_script_resolved` 及 `ScriptSet::All` 与空交集的区别，见 [Unicode 属性契约](UNICODE_PROPERTIES_zh.md)。
 
 同一文档定义 `get_identifier_status` 和显式启用的 `validate_identifier_status`，包含首个失败字符的类型化证据及原始码点/规范闭包边界。`IdentifierProfile` 字段与默认值不变。
 
@@ -20,14 +20,14 @@
 
 ### 1.1 `skeleton`
 
-使用 Unicode 16.0 NFD、默认忽略字符与混淆映射计算稳定应用骨架。全角折叠与稳定化属于应用扩展，见[实现范围](SPECIFICATION_zh.md)。
+使用 Unicode 16.0 NFD、默认忽略字符过滤、混淆映射、全角折叠及重复归一化和映射，计算用于比较和索引的应用混淆键。应用键按字符的逻辑顺序计算。见[双向文本对照](REVIEW_EVIDENCE_zh.md#双向文本)。
 
 ```moonbit
 pub fn skeleton(input : String) -> String
 ```
 
 - **参数**：`input : String` — 原始待处理字符串。
-- **返回值**：`String` — 规范化映射后的骨架字符串。
+- **返回值**：`String` — 用于比较和建立索引的应用混淆键。
 - **行为保证**：
   - 纯函数，不改变输入且无任何副作用。
   - 输入空字符串时安全返回 `""`。
@@ -37,7 +37,7 @@ pub fn skeleton(input : String) -> String
 
 ### 1.2 `are_confusable`
 
-依据 UTS #39 骨架等价性判断两字符串是否存在视觉混淆。
+比较两条字符串的大小写敏感应用混淆键 `skeleton` 是否相等。
 
 ```moonbit
 pub fn are_confusable(a : String, b : String) -> Bool
@@ -69,7 +69,7 @@ pub fn skeleton_case_folded(input : String) -> String
 
 ### 1.4 `analyze_scripts`
 
-分析标识符中包含的 Unicode 字系，估计限制级别，未覆盖完整 Script_Extensions 与 Identifier_Status 前提。
+分析标识符的解析字系集合，并以原始 Allowed 配置评估 UTS #39 §5.2 限制等级。
 
 ```moonbit
 pub fn analyze_scripts(input : String) -> ScriptAnalysis
@@ -79,8 +79,8 @@ pub fn analyze_scripts(input : String) -> ScriptAnalysis
 - **返回值**：`ScriptAnalysis` 结构体：
   - `primary_script : Script` — 首个已识别的非 Common/Inherited 字系；无则为 Common。
   - `scripts : Array[Script]` — 具名字系列表，不包括 Common、Inherited、Unknown。
-  - `is_mixed : Bool` — 是否包含两个及以上独立字系。
-  - `level : RestrictionLevel` — 限制级别评级（`SingleScript`, `HighlyRestrictive`, `ModeratelyRestrictive`, `MinimallyRestrictive`, `Unrestricted`）。
+  - `is_mixed : Bool` — 增广后的 Script_Extensions 集合交集是否为空。
+  - `level : RestrictionLevel` — `AsciiOnly`、`SingleScript`、`HighlyRestrictive`、`ModeratelyRestrictive`、`MinimallyRestrictive` 或 `Unrestricted`。
 
 ---
 
@@ -191,6 +191,7 @@ pub(all) enum Script {
 
 ```moonbit
 pub(all) enum RestrictionLevel {
+  AsciiOnly
   SingleScript
   HighlyRestrictive
   ModeratelyRestrictive

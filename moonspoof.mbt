@@ -107,11 +107,15 @@ pub fn is_mixed_script(input : String) -> Bool {
 }
 
 ///|
+/// Classifies a string using the UTS #39 §5.2 algorithm with the literal
+/// Identifier_Status=Allowed profile. Identifier syntax belongs to the caller.
 pub fn get_restriction_level(input : String) -> @script.RestrictionLevel {
   @script.get_restriction_level(input)
 }
 
 ///|
+/// Stable application key in logical character order, with width folding and
+/// repeated mapping. UTS #39 §4 bidiSkeleton uses directional reordering.
 pub fn skeleton(input : String) -> String {
   @confusable.skeleton(input)
 }
@@ -122,6 +126,7 @@ pub fn skeleton_case_folded(input : String) -> String {
 }
 
 ///|
+/// Compares the case-sensitive application keys returned by `skeleton`.
 pub fn are_confusable(a : String, b : String) -> Bool {
   @confusable.are_confusable(a, b)
 }

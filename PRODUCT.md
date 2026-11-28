@@ -18,7 +18,7 @@ Provide reusable Unicode confusable keys and diagnostic evidence at identifier r
 
 ## Positioning
 
-A dependency-free MoonBit engine with generated Unicode 16.0 data, character diagnostics, configurable identifier policies, and skeleton-indexed batch collision grouping. The browser uses the compiled JavaScript target; WASM and native are separate library targets.
+A dependency-free MoonBit engine with generated Unicode 16.0 data, character diagnostics, configurable identifier policies, and skeleton-indexed batch collision grouping. The browser loads the compiled WebAssembly engine in a worker.
 
 ## Operating Context
 
@@ -26,7 +26,7 @@ The [registration integration](examples/registration/README.md) loads existing i
 
 ## Development Priorities
 
-The owner reports that preliminary review has passed. The [roadmap](ROADMAP.md) records M1–M4 completion for 0.2.0: script/resolved-set APIs, opt-in status and decimal checks, pinned ICU comparisons, integration review, reproducible measurements and verified distribution. Preliminary review and this release do not establish final acceptance or production readiness.
+The [roadmap](ROADMAP.md) records the 0.2.0 integration and distribution work. The [0.3.0 comparison cases](docs/REVIEW_EVIDENCE.md) show how application keys and literal-profile restriction levels relate to UTS #39 results.
 
 ## Capabilities and Constraints
 

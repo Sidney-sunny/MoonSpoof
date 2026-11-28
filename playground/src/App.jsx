@@ -5,6 +5,7 @@ import { Batch, Inspector } from './components/Tools.jsx';
 import { COMPARISON } from './data.js';
 import { useI18n } from './i18n.jsx';
 import { ScrollableTable } from './components/ScrollableTable.jsx';
+import { version } from './generated/build-info.json';
 
 const tabs = [['compare', 'Pair comparison'], ['batch', 'Collision scanner'], ['inspect', 'Glyph inspector'], ['bidi', 'Bidi audit']];
 const github = 'https://github.com/Sidney-sunny/MoonSpoof';
@@ -28,7 +29,7 @@ export default function App() {
   return <>
     <a className="skip-link" href="#workbench">{t('Skip to workbench')}</a>
     <header className="site-header">
-      <a className="wordmark" href="#"><Mark />MoonSpoof<span className="version mono">0.1.0</span></a>
+      <a className="wordmark" href="#"><Mark />MoonSpoof<span className="version mono">{version}</span></a>
       <nav aria-label={t('Main navigation')}>
         <a href="#workbench">{t('Live demo')}</a>
         <a href="#comparison">{t('Comparison')}</a>
@@ -43,7 +44,7 @@ export default function App() {
         <div className="intro-aside"><span className="intro-symbol" aria-hidden="true">а<span>a</span></span><p>{t('Different codepoints.')}<br />{t('One visual identity.')}</p><a href="#workbench" className="text-link">{t('Examine the difference')}<External /></a></div>
       </section>
       <section className="workbench wrap" id="workbench">
-        <div className="workbench-nav"><div role="tablist" aria-label={t('Engine tools')}>{tabs.map(([value, label], index) => <button role="tab" id={`tab-${value}`} key={value} aria-selected={tab === value} aria-controls={`panel-${value}`} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)} onKeyDown={event => moveTab(event, index)}>{t(label)}</button>)}</div><span className="engine-status mono" role="status">{status === 'ready' ? t('JS engine / local') : status === 'loading' ? t('Starting engine…') : t('Engine unavailable')}</span></div>
+        <div className="workbench-nav"><div role="tablist" aria-label={t('Engine tools')}>{tabs.map(([value, label], index) => <button role="tab" id={`tab-${value}`} key={value} aria-selected={tab === value} aria-controls={`panel-${value}`} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)} onKeyDown={event => moveTab(event, index)}>{t(label)}</button>)}</div><span className="engine-status mono" role="status">{status === 'ready' ? t('WebAssembly engine / local') : status === 'loading' ? t('Starting engine…') : t('Engine unavailable')}</span></div>
         {status === 'failed' && <p className="error-text" role="alert">{t('The engine failed to start.')} <button className="text-button" onClick={boot}>{t('Retry engine')}</button></p>}
         {tabs.map(([value]) => <div key={value} id={`panel-${value}`} role="tabpanel" aria-labelledby={`tab-${value}`} tabIndex={0} hidden={tab !== value}>
           {value === 'compare' && <Compare engine={engine} ready={status === 'ready'} />}
@@ -51,7 +52,7 @@ export default function App() {
           {value === 'inspect' && <Inspector engine={engine} ready={status === 'ready'} />}
           {value === 'bidi' && <Inspector engine={engine} ready={status === 'ready'} bidi />}
         </div>)}
-        <div className="workbench-footer"><span>{t('Input stays on this device. No API request.')}</span><span>{t('MoonBit source → JavaScript → Web Worker')}</span></div>
+        <div className="workbench-footer"><span>{t('Input stays on this device. No API request.')}</span></div>
       </section>
       <section className="comparison-section wrap" id="comparison">
         <div className="section-heading"><h2>{t('A different integration.')}<br /><span>{t('An honest comparison.')}</span></h2><p>{t('MoonSpoof brings Unicode security primitives to MoonBit. ICU remains the broader standards implementation; the difference here is integration and inspectability.')}</p></div>
@@ -70,7 +71,7 @@ export default function App() {
         </div>
         <div className="code-sample"><div className="section-line"><span>{t('MoonBit / pair comparison')}</span><span className="mono">moonspoof.mbt</span></div><pre><code><span className="code-keyword">let</span> reference = <span className="code-string">"paypal"</span>{'\n'}<span className="code-keyword">let</span> candidate = <span className="code-string">{'"p\\u0430ypal"'}</span>{'\n\n'}@moonspoof.are_confusable(reference, candidate){'\n'}<span className="code-comment">// true — both keys are "paypal"</span>{'\n\n'}@moonspoof.analyze_identifier(candidate){'\n'}<span className="code-comment">// codepoints, scripts, prototypes, risk signals</span></code></pre></div>
       </section>
-      <section className="limits-section wrap"><h2>{t('Know the boundary.')}</h2><p>{t('This is a scoped UTS #39 implementation, not a phishing verdict. NFD, full case folding, confusable mappings, and default ignorables use Unicode 16.0 data. Script analysis currently exposes eleven script categories; other scripts are reported as Unknown. Full Script_Extensions resolution, Identifier_Status validation, mixed-number detection, and bidi skeleton reordering are not implemented. Fullwidth ASCII folding and repeated normalization to a stable key are application extensions.')}</p><a className="text-link" href={`${github}/blob/main/docs/SPECIFICATION.md`} target="_blank" rel="noreferrer">{t('Read the implementation scope')}<External /></a></section>
+      <section className="limits-section wrap"><h2>{t('Unicode security checks')}</h2><p>{t('Comparison and scanning use application keys in logical character order. The bidi audit shows control characters and browser display order. Restriction levels use Unicode 16.0 Script_Extensions and check Identifier_Status on the original codepoints.')}</p><a className="text-link" href={`${github}/blob/main/docs/SPECIFICATION${language === 'zh' ? '_zh' : ''}.md`} target="_blank" rel="noreferrer">{t('Read the implementation scope')}<External /></a></section>
     </main>
     <footer className="site-footer wrap">
       <a className="wordmark" href="#"><Mark />MoonSpoof</a>

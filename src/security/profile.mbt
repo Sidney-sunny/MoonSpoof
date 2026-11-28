@@ -1,11 +1,12 @@
 // Package security: Identifier security profiles (UTS #39 Section 3)
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct IdentifierProfile {
   allow_mixed_script : Bool
   allow_invisible : Bool
   max_length : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn IdentifierProfile::default() -> IdentifierProfile {
@@ -47,11 +48,8 @@ pub fn validate_identifier(
     }
   }
 
-  if !profile.allow_mixed_script {
-    let script_res = @script.analyze_scripts(input)
-    if script_res.is_mixed {
-      return Err("Identifier contains disallowed mixed scripts")
-    }
+  if !profile.allow_mixed_script && @script.is_mixed_script(input) {
+    return Err("Identifier contains disallowed mixed scripts")
   }
 
   Ok(())

@@ -2,13 +2,13 @@
 
 [English](ARCHITECTURE.md)
 
-根包通过稳定接口连接五个纯 MoonBit 包。浏览器 ABI 将同一引擎序列化为 JSON，React 管理显示与生命周期。浏览器使用工作线程中的 JavaScript 编译目标；WASM 与 native 是独立编译目标。
+根包通过公开接口连接五个纯 MoonBit 包。浏览器在工作线程中运行线性内存 WebAssembly，接收 JSON 结果，与命令行和库共用同一个引擎。
 
 ```mermaid
 flowchart TD
     Data[Unicode 16.0 数据与哈希] --> Generator[Python 表生成器]
     Generator --> Unicode[NFD、折叠、默认忽略字符]
-    Generator --> Script[有限字系查询]
+    Generator --> Script[完整字系查询与限制等级]
     Generator --> Confusable[混淆表与稳定键]
     Unicode --> Confusable
     Unicode --> Security[规则与自定义策略]
@@ -19,7 +19,7 @@ flowchart TD
     Batch --> Facade
     Facade --> CLI[命令行演示]
     Facade --> ABI[类型化 JSON ABI]
-    ABI --> Worker[工作线程中的生成 JS]
+    ABI --> Worker[工作线程中的 WebAssembly 引擎]
     Worker --> UI[双语 React 演示]
 ```
 
@@ -28,11 +28,12 @@ flowchart TD
 | 路径 | 职责 |
 | --- | --- |
 | src/unicode | 固定版本 NFD、组合类、默认完整折叠、忽略范围、双向控制检测 |
-| src/script | 字系属性二分查询、首个已识别主字系、限制等级估计 |
+| src/script | 解析字系集合、六档限制等级、兼容用字系枚举 |
 | src/confusable | 映射表、应用扩展、稳定的敏感与折叠键 |
 | src/security | 字符证据、风险规则、可配置标识符检查 |
 | src/batch | 共享按键分组；保持组和成员的首次出现顺序 |
 | src/bindings/web | 核心 JSON 序列化、共享报告格式、字符串 ABI |
+| src/bindings/browser | 通过整数接口跨 Wasm 边界传递 Unicode 输入和 JSON 输出 |
 | playground/src/engine | 请求验证、线程分发、请求关联、超时与重试 |
 | playground/src/components | 受控输入与真实引擎结果显示 |
 
@@ -42,7 +43,7 @@ flowchart TD
 
 ## 构建与浏览器生命周期
 
-`tools/build-engine.mjs` 使用 `moon build --target js --release` 编译 `src/bindings/web`，复制到被忽略的 `playground/src/generated/`。开发与生产命令都会重新生成引擎，不再依赖可能过期的已提交编译副本。
+`tools/build-engine.mjs` 使用 `moon build --target wasm --release` 编译 `src/bindings/browser`，并单独构建兼容现有用户和参考工具的 JavaScript ABI。Vite 将 `.wasm` 文件打包到站点，工作线程实例化模块后发出就绪信号。站点清单会核对打包文件与编译输出的哈希。
 
 UI 创建一个 EngineClient，按需启动模块工作线程，等待就绪信号，以请求 ID 关联响应。启动和请求超时均为 30 秒。启动、传输或超时故障会拒绝等待中的请求并终止线程，重试时创建新线程。组件只显示匹配当前输入的结果，丢弃过期响应。工具与语言切换保留输入；所有面板挂载，输入 ID 唯一，非活动面板隐藏。
 

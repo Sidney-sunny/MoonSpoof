@@ -2,7 +2,7 @@
 
 [English](SPECIFICATION.md)
 
-MoonSpoof 使用固定的 Unicode 16.0.0 数据实现部分 Unicode 安全机制，不声明完整 UTS #39 合规。骨架相同或存在风险信号，不能证明输入具有恶意。
+MoonSpoof 使用固定的 Unicode 16.0.0 数据计算应用混淆键、字系限制等级和字符诊断。[对照用例](REVIEW_EVIDENCE_zh.md)并排列出双向文本与共享字系的程序输出和 UTS #39 结果。
 
 ## 数据与复现
 
@@ -13,10 +13,10 @@ MoonSpoof 使用固定的 Unicode 16.0.0 数据实现部分 Unicode 安全机制
 | NFD | 递归规范分解、Hangul 算法分解、稳定组合类排序 | 不提供 NFKC/NFKD |
 | 混淆键 | NFD、移除默认忽略字符、映射、NFD，重复至稳定 | 应用键，未实现完整 bidiSkeleton |
 | 忽略大小写键 | 完整默认 C/F 折叠，再生成骨架，重复至稳定 | 不使用 Turkic T 或地区大小写规则；是独立等价策略 |
-| 旧字系分析 | Scripts.txt 查询，十一类具名字系及 Unknown | 兼容 API 保持不变；很多字系归入 Unknown |
-| 完整字系属性 | 完整 Script/Script_Extensions 查询，规范长名称 | 独立 API，不改变旧诊断 |
+| 字系信息 | 完整 Script/Script_Extensions 查询，使用规范长名称 | MoonBit `Script` 枚举字段仍使用兼容分类 |
 | 解析字系集合 | UTS #39 第 5.1 节增广集合求交，CJK 书写系统 | All 与空交集不同；不是标识符策略 |
-| 旧标识符策略 | 空值、长度、控制字符、默认忽略字符、混合字系检查 | 默认值不变，不提供 XID 或语法验证 |
+| 限制等级 | 按 UTS #39 第 5.2 节评估，使用 Unicode 原始 Allowed 配置 | 应用定义标识符语法和策略例外 |
+| 自定义标识符策略 | 检查空值、长度、控制字符、默认忽略字符，可禁用混合字系 | 标识符语法由应用校验 |
 | 可选标识符状态 | 原始 Allowed/Restricted 属性过滤，提供类型化标量证据 | 不提供规范等价闭包、Identifier_Type 原因或语法验证 |
 | 十进制混用 | 完整 Nd 零字符代表、去重系统检测及类型化冲突证据 | 原始输入的可选检查；忽略非十进制数字字符 |
 | 诊断 | 码点、原始映射目标、字系、规则、风险 | 单字符原始目标不一定等于最终归一化键 |
@@ -29,19 +29,20 @@ MoonSpoof 使用固定的 Unicode 16.0.0 数据实现部分 Unicode 安全机制
 
 `are_confusable_ignore_case(a,b)` 现在仅比较折叠键，不再与大小写敏感结果做 OR。例如 `I` 与 `l` 的大小写敏感键相同，但折叠键不同。双字符串比较与批量分组使用相同的等价关系。
 
-## 限制等级估计
+## 限制等级
 
-`primary_script` 是第一个识别到的非 Common/Inherited 字系，不是出现最多的字系。Unknown 字符会使等级变为 Unrestricted，但不会加入具名字系列表。
+分类器先检查原始 `Identifier_Status=Allowed`，再按 [UTS #39 修订版 30 §5.2](https://www.unicode.org/reports/tr39/tr39-30.html#Restriction_Level_Detection) 分类。单一字系由增广后的 `Script_Extensions` 集合求交判定。混合输入先排除包含 Latin 的集合，再检查中日韩书写系统和 [UAX #31 推荐字系](https://www.unicode.org/reports/tr31/tr31-41.html#Table_Recommended_Scripts)。
 
-| 等级 | 已识别字系集合 |
+| 等级 | 条件 |
 | --- | --- |
-| SingleScript | 无 Unknown，零或一个已识别字系 |
-| HighlyRestrictive | 多字系，属于 Latin/Han/Hiragana/Katakana 或 Latin/Han/Hangul 的子集 |
-| ModeratelyRestrictive | 恰好 Latin+Arabic 或 Latin+Hebrew |
-| MinimallyRestrictive | 其他已识别字系组合，包括 Latin+Cyrillic 与 Latin+Greek |
-| Unrestricted | 存在 Unknown |
+| AsciiOnly | 字符均为 Allowed 且在 ASCII 范围内，包含空串 |
+| SingleScript | 非 ASCII 输入且解析集合非空，包含 All |
+| HighlyRestrictive | 可由 Latin 与 Jpan、Hanb 或 Kore 中之一覆盖 |
+| ModeratelyRestrictive | 可由 Latin 与另一个推荐字系覆盖，排除希腊与西里尔字系 |
+| MinimallyRestrictive | Allowed 配置内的其余混合字系组合 |
+| Unrestricted | 至少一个字符不在 Allowed 配置内 |
 
-估计未覆盖标准要求的完整 Identifier_Status 与 Script_Extensions 前提。默认标识符策略拒绝所有已识别的混合字系，包括等级为 HighlyRestrictive 的 CJK 组合；调用方可选宽松策略。Unknown 字系与标点可能通过该策略，调用方须自行验证业务语法。
+`is_single_script` 和 `is_mixed_script` 只看解析集合。`validate_identifier` 应用自定义策略，拒绝空串，默认也拒绝增广集合交集为空的输入。公开 MoonBit `ScriptAnalysis.primary_script` 和 `scripts` 字段使用兼容枚举。看板字符证据显示完整 Script 属性的规范长名称。
 
 ## 风险规则
 
@@ -52,17 +53,17 @@ MoonSpoof 使用固定的 Unicode 16.0.0 数据实现部分 Unicode 安全机制
 | RULE_BIDI_CONTROL_CHARACTER | 受支持的双向控制字符 |
 | RULE_BIDI_OVERRIDE_CHARACTER | LRO 或 RLO |
 | RULE_BIDI_FILE_EXTENSION_SPOOF | LRO/RLO 加任意点号；启发式，不解析扩展名 |
-| RULE_MIXED_SCRIPT_IDENTIFIER | 多个已识别字系 |
-| RULE_MIXED_SCRIPT_CONFUSABLE_TRIAD | Latin、Cyrillic、Greek 中任意两个 |
-| RULE_CROSS_SCRIPT_CONFUSABLE_GLYPH | 原始映射目标使用不同的已识别字系；忽略 Common/Inherited/Unknown |
+| RULE_MIXED_SCRIPT_IDENTIFIER | 解析字系集合交集为空 |
+| RULE_MIXED_SCRIPT_CONFUSABLE_TRIAD | 混合输入包含 Latin、Cyrillic、Greek 中任意两个 |
+| RULE_CROSS_SCRIPT_CONFUSABLE_GLYPH | 原始映射目标使用不同的 Script 属性，排除 Common/Inherited/Unknown |
 
 控制字符、默认忽略字符、双向控制符触发 Critical。跨字系映射或三字系规则伴随混合字系触发 High。单独跨字系映射或不在允许集合中的混合字系触发 Medium。其余骨架改变触发 Low，否则 Safe。HighlyRestrictive 的 CJK 组合不会仅因混合字系而升为 Medium。
 
-尚未实现可选 Identifier_Status 过滤的规范等价闭包与双向骨架重排。[十进制混用检查](NUMBER_SYSTEMS_zh.md)是独立可选 API，不改变诊断风险分数。新增过滤器只检查原始码点，不是完整 General Security Profile 实现。完整 Script_Extensions 与解析集合已通过[独立新增 API](UNICODE_PROPERTIES_zh.md)提供。旧限制等级估计有意保持不变，未包含 Identifier_Status 前置条件，也不使用解析集合，不能视为完整标准分类。低层 `get_general_category` 是遗留的粗略分类器，不是完整 UCD General_Category 查询。
+状态检查按原始码点进行，未纳入规范等价闭包。双向文本证据包括控制字符检测和字符逻辑顺序。[十进制混用检查](NUMBER_SYSTEMS_zh.md)按需启用。低层 `get_general_category` 使用兼容用的粗略分类。
 
 ## 验证证据
 
-[固定 ICU 对照与覆盖矩阵](REFERENCE_COMPARISON_zh.md)补充独立参考库证据：42 组语料、210 项字符串/数字精确断言、500 项抽样属性断言，以及 126 项原始比较和 12 处精确复核差异。这独立于官方来源的全码点验证，不代表完整标准合规。
+[固定 ICU 对照与覆盖矩阵](REFERENCE_COMPARISON_zh.md)覆盖 44 组语料、220 项字符串或数字精确断言、540 项抽样属性断言，以及 132 项原始比较中的 13 项精确复核差异。
 
 属性验证器独立展开经过校验的官方文件，对全部 1,114,112 个码点检查 Script、Script_Extensions、原始 Identifier_Status 属性及十进制零字符代表（4,456,448 项断言）；解析集合回归另行覆盖标准中的 CJK 书写系统增广与共享字符约束。
 

@@ -1,9 +1,10 @@
 ///|
 /// Persist the header even for an empty account list.
+#derive(Debug)
 pub(all) struct Snapshot {
   version : IndexVersion
   records : Array[StoredIdentifier]
-} derive(Debug)
+}
 
 ///|
 pub fn Registry::snapshot(self : Registry) -> Snapshot {

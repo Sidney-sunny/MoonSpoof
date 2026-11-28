@@ -93,13 +93,12 @@ test "property: script classification consistency" {
     let single = is_single_script(s)
     let mixed = is_mixed_script(s)
     let level = get_restriction_level(s)
-    if single {
-      assert_false(mixed)
-      assert_eq(level, @script.RestrictionLevel::SingleScript)
-    }
+    assert_eq(single, !mixed)
+    assert_eq(mixed, is_mixed_script_resolved(s))
+    assert_eq(level, analyze_scripts(s).level)
     if mixed {
-      assert_false(single)
       assert_true(level != @script.RestrictionLevel::SingleScript)
+      assert_true(level != @script.RestrictionLevel::AsciiOnly)
     }
     let _ = validate_identifier(s)
     let _ = is_allowed_identifier(s)

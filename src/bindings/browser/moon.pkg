@@ -1,0 +1,21 @@
+pkgtype(kind: "foreign_library")
+
+import {
+  "Sidney-sunny/moonspoof/src/bindings/web",
+}
+
+options(
+  link: {
+    "wasm": {
+      "exports": [
+        "reset",
+        "append_codepoint",
+        "compare",
+        "analyze",
+        "validate_profile",
+        "batch_scan",
+        "output_code_unit",
+      ],
+    },
+  },
+)

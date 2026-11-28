@@ -24,5 +24,7 @@ function visit(directory) {
 }
 visit(output);
 assert(files['index.html'] && files['build-info.json'], 'Incomplete site output');
+assert(Object.entries(files).some(([name, hash]) => name.endsWith('.wasm') && hash === metadata.wasm_sha256),
+  'Site is missing the verified WebAssembly engine');
 writeFileSync(path.join(output, 'site-files.json'), JSON.stringify({ schema: 1, commit: metadata.commit, files }, null, 2) + '\n');
 console.log(`Stamped ${Object.keys(files).length} site files for commit ${metadata.commit}`);

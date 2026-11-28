@@ -47,6 +47,7 @@ pub let unicode_version : UnicodeVersion
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct CharInfo {
   codepoint : Int32
   char : Char
@@ -54,8 +55,9 @@ pub(all) struct CharInfo {
   category : GeneralCategory
   is_invisible : Bool
   is_bidi_control : Bool
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GeneralCategory {
   Letter
   Mark
@@ -64,13 +66,14 @@ pub(all) enum GeneralCategory {
   Symbol
   Separator
   Other
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct UnicodeVersion {
   major : Int32
   minor : Int32
   update : Int32
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

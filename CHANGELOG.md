@@ -2,7 +2,12 @@
 
 [Chinese](docs/CHANGELOG_zh.md)
 
-## Unreleased
+## [0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof) — 2026-11-26
+
+- Use augmented Script_Extensions and the Unicode 16.0 literal Allowed profile for all six restriction levels. Mixed-script diagnostics and the default profile use the same resolved sets. Exhaustive `RestrictionLevel` matches must handle `AsciiOnly`.
+- Run the showcase's comparison, inspection, bidi diagnostics and batch scanning in WebAssembly. Include the binary and its checksum in production and release artifacts.
+- Upgrade the reviewed toolchain to official MoonBit `0.10.20+65efd5b93` (latest verified 2026-11-14). Adapt browser/CLI JSON serialization to `@json.to_json`, regenerate interfaces and migrate derived-trait syntax with the official formatter. Keep existing release archives verifiable with their original compiler.
+- Run supported backend checks, builds, tests and public API examples against both the pin and official `latest` in CI, including a weekly compatibility run. Record actual toolchain versions and reproduction steps in the bilingual compatibility guide.
 
 ## [0.2.0](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0) - 2026-10-30
 

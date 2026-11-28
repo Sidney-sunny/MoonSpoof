@@ -26,7 +26,8 @@ jobs:
           run_install: false
       - name: Install MoonBit
         run: |
-          export MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          export MOONBIT_INSTALL_VERSION
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
           "$HOME/.moon/bin/moon" version --all

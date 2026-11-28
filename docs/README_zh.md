@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://mooncakes.io/modules/Sidney-sunny/moonspoof"><img alt="Mooncakes" src="https://img.shields.io/badge/mooncakes.io-Sidney--sunny%2Fmoonspoof-ff813f?style=flat-square" /></a>
   <a href="https://github.com/Sidney-sunny/MoonSpoof"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-Sidney--sunny%2FMoonSpoof-181717?style=flat-square&logo=github" /></a>
-  <img alt="Version 0.2.0" src="https://img.shields.io/badge/Version-0.2.0-334155?style=flat-square" />
+  <img alt="Version 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-334155?style=flat-square" />
   <img alt="Unicode 16.0" src="https://img.shields.io/badge/Unicode-16.0.0-334155?style=flat-square" /> <img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-334155?style=flat-square" /></p>
 
 <p align="center">为 MoonBit 提供 Unicode 混淆键、字符证据与批量冲突检测。</p>
@@ -11,19 +11,19 @@
 
 ## 引擎能力
 
-[验收检查](ACCEPTANCE_zh.md)记录九项证据；开发与 CI 使用 `moonc 0.10.18+6c83a7f62`，注册表已发布 [0.2.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof)，[GitHub Release](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0)提供已验证的源码、引擎及站点归档。参见[第三方声明](THIRD_PARTY_NOTICES_zh.md)。
+开发与 CI 使用 `moonc 0.10.20+65efd5b93`，即 2026-11-14 实际验证的官方 `latest`。[工具链兼容记录](TOOLCHAIN_COMPATIBILITY_zh.md)包含后端范围与复现命令。当前版本为 [Mooncakes 0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof)。[0.2.0 发布归档](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0)保留原始 0.10.18 构建证据。参见[第三方声明](THIRD_PARTY_NOTICES_zh.md)。
 
 | 混淆键 | 字符证据 | 批量分组 |
 | --- | --- | --- |
 | Unicode 16.0 NFD 与完整默认大小写折叠 | 码点、字系、原始映射目标、风险规则 | 与双字符串比较使用同一键的哈希桶 |
 | 默认忽略字符与应用全角折叠 | 双向/控制字符检测与自定义标识符策略 | 保持首次出现顺序，保留重复输入 |
-| 纯 MoonBit，支持 JS、WASM、native | 有限字系分类，明确标准缺口 | 无须逐对比较每个名称 |
+| 纯 MoonBit，支持 JS、WASM、native | 解析字系集合与六档限制等级 | 每条输入计算一次应用键 |
 
-本项目实现部分 UTS #39 机制，不声明完整合规。风险信号不证明恶意。[实现范围](SPECIFICATION_zh.md)记录具体边界。
+双字符串比较和批量分组使用按逻辑顺序计算的应用混淆键，包含全角折叠与重复映射。限制等级按 §5.2 流程，使用 Unicode 16.0 的原始码点 `Identifier_Status=Allowed` 配置。可以对照实际输出、标准 LTR 骨架与共享字系实例。[实现范围与对照用例](REVIEW_EVIDENCE_zh.md)
 
 ## 开发方向
 
-根据负责人反馈，项目已通过初审。可运行的账号注册参考接入通过 MoonBit 公开 API 展示注册决策、版本化快照和索引迁移；完整字系属性、解析字系集合、可选 Identifier_Status 过滤及[十进制混用检查](NUMBER_SYSTEMS_zh.md)已提供；[固定 ICU 对照](REFERENCE_COMPARISON_zh.md)记录精确差异及机制覆盖。[路线图](ROADMAP_zh.md)记录已完成的 0.2.0 发布门槛，仓库示例不代表已有外部应用采用。
+账号注册示例通过 MoonBit 公开 API 展示注册决策、版本化快照和索引迁移。[固定 ICU 对照](REFERENCE_COMPARISON_zh.md)记录精确差异及机制覆盖。[路线图](ROADMAP_zh.md)记录发布与接入里程碑。
 
 ## 运行注册接入
 
@@ -42,7 +42,7 @@ pnpm --dir playground install --frozen-lockfile
 pnpm --dir playground dev
 ```
 
-打开 Vite 输出的地址。默认中文，EN / 中文切换完整界面。浏览器使用工作线程中的新编译 MoonBit JavaScript，输入保留在本机。演示包含双字符串比较、字符证据、批量冲突与双向文本。竞品矩阵引用 ICU 与 confusable_homoglyphs 官方 API，不虚构性能排名。
+打开 Vite 输出的地址。默认中文，EN / 中文切换界面。浏览器在工作线程加载由 MoonBit 编译的 WebAssembly，输入保留在本机。可以比较标识符、检查字符证据和限制等级，也可以批量扫描或查看双向文本。
 
 ```powershell
 moon run cmd/main
@@ -72,7 +72,7 @@ let candidate = "p\u0430ypal"
 
 ## 安全边界与兼容性
 
-旧诊断接口公开十一类字系及 Unknown。新增[完整 Script 和 Script_Extensions API](UNICODE_PROPERTIES_zh.md)提供属性查询与解析集合；新增可选原始码点 Identifier_Status 过滤，默认策略保持不变；独立[十进制系统检查](NUMBER_SYSTEMS_zh.md)处理原始 Nd 数字；状态过滤规范等价闭包和双向骨架重排仍未实现。标识符策略是可配置应用检查，不是完整 Unicode 标识符语法验证。全角折叠与重复归一化至稳定键属于应用扩展。
+`get_restriction_level` 使用 Unicode 16.0 的原始 `Identifier_Status=Allowed` 配置和增广 `Script_Extensions`，按 UTS #39 §5.2 评估六档限制等级。混合字系诊断和默认策略共用解析集合，见 [API 与兼容性说明](UNICODE_PROPERTIES_zh.md)。应用可以组合标识符策略、原始状态过滤、[十进制系统检查](NUMBER_SYSTEMS_zh.md)和自己的语法规则。
 
 敏感键与折叠键是独立策略：`I` / `l` 在敏感模式下可能匹配，而在折叠模式下不同。持久化键应记录库与数据版本，升级后重新计算。[API 规范](API_SPECIFICATION_zh.md)说明修正后的行为。
 
@@ -93,10 +93,14 @@ let candidate = "p\u0430ypal"
 
 <details><summary><strong>从源码构建与验证</strong></summary>
 
-CI、Pages 和 Copilot 环境统一安装 [`.moon-version`](../.moon-version) 中记录的编译器版本，当前为 `0.10.18+6c83a7f62`。本地再生成和格式化应使用同一版本；升级工具链时需同时审核生成源码与接口的变化。
+按[官方说明](https://www.moonbitlang.com/download/)安装 MoonBit CLI；将 `MOONBIT_INSTALL_VERSION` 设为 [`.moon-version`](../.moon-version) 中的值即可复现已验证的编译器 `0.10.20+65efd5b93`。安装后执行 `moon version --all` 记录实际版本，再生成和格式化应使用同一版本。
+
+库和两个 CLI 示例覆盖 WASM、JavaScript（Node.js 22.22.1）与 native。演示站用 pnpm 11.14.0 和已提交的锁文件打包 WebAssembly。CI 在 Ubuntu 上以固定编译器和官方 `latest` 检查三个目标。Pages 与 Copilot 使用固定版本。
 
 ```powershell
+moon version --all
 moon check
+moon build
 moon test
 moon test --target js
 moon test --target native
@@ -105,6 +109,8 @@ python tools/data-generator/generate.py
 moon info
 moon fmt
 pnpm --dir playground run verify:unicode
+moon run cmd/main
+moon run cmd/registration
 ```
 
 Unicode 表来自九个记录哈希的官方数据文件。Node 检查会先重建引擎。纯库没有第三方运行时依赖。

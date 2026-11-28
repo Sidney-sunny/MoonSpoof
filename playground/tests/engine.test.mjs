@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execute } from '../src/engine/operations.mjs';
+import { readFile } from 'node:fs/promises';
+import { execute as run } from '../src/engine/operations.mjs';
+import { instantiateEngine } from '../src/engine/wasm.mjs';
+import * as js from '../src/generated/moonspoof.js';
+
+const wasm = await instantiateEngine(await readFile(new URL('../src/generated/moonspoof.wasm', import.meta.url)));
+const execute = (operation, args) => run(wasm, operation, args);
 
 test('pair matching and batch grouping agree under both policies', () => {
   for (const [a, b] of [['I', 'l'], ['ALICE', 'alice'], ['Straße', 'STRASSE'], ['paypal', 'pаypal'], ['é', 'e\u0301']]) {
@@ -33,6 +39,7 @@ test('empty scans, CRLF, commas, and duplicate entries have stable results', () 
   const report = execute('batch', { input: 'paypal\r\nadmin, pаypal,admin' });
   assert.equal(report.total_names, 4);
   assert.deepEqual(report.groups.map(group => group.members), [['paypal', 'pаypal'], ['admin', 'admin']]);
+  assert.throws(() => execute('batch', { input: '\u00a0'.repeat(513) }), /512/);
 });
 
 test('bidi and multilingual reports expose signals without treating equality as evidence of an attack', () => {
@@ -43,4 +50,53 @@ test('bidi and multilingual reports expose signals without treating equality as 
   assert.equal(japanese.restriction_level, 'HighlyRestrictive');
   assert.equal(japanese.profile.valid, true);
   assert.notEqual(japanese.risk_level, 'High');
+});
+
+test('Wasm and standalone JS agree on full scripts, supplementary text and option flags', () => {
+  for (const input of ['aअ', 'aօ', 'aー', '中文ㄅ', 'paypal', 'a\0', '𠀀'.repeat(512)]) {
+    const args = { input, permissive: true };
+    assert.deepEqual(execute('inspect', args), run(js, 'inspect', args));
+  }
+  const mixed = execute('inspect', { input: 'अa' });
+  assert.equal(mixed.restriction_level, 'ModeratelyRestrictive');
+  assert.equal(mixed.primary_script, 'Devanagari');
+  assert.equal(mixed.chars[0].script, 'Devanagari');
+  assert.equal(mixed.profile.valid, false);
+  assert.equal(execute('inspect', { input: 'aօ' }).risk_level, 'High');
+  assert.throws(() => execute('inspect', { input: 'x\ud800' }), /well-formed Unicode/);
+  assert.equal(execute('inspect', { input: 'y' }).original, 'y');
+});
+
+test('the worker waits for its Wasm download before processing requests', async (t) => {
+  const originalFetch = globalThis.fetch;
+  const wasmUrl = new URL('../src/generated/moonspoof.wasm', import.meta.url);
+  const bytes = await readFile(wasmUrl);
+  const messages = [];
+  const ready = Promise.withResolvers();
+  const response = Promise.withResolvers();
+  const worker = {
+    postMessage(message) {
+      messages.push(message);
+      if (message.ready) ready.resolve();
+      if (message.startupError) ready.reject(new Error(message.startupError));
+    },
+  };
+  globalThis.self = worker;
+  globalThis.fetch = url => {
+    assert.equal(url.href, wasmUrl.href);
+    return response.promise;
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    delete globalThis.self;
+  });
+
+  await import('../src/engine/worker.mjs');
+  assert.deepEqual(messages, []);
+  assert.equal(worker.onmessage, undefined);
+  response.resolve(new Response(bytes));
+  await ready.promise;
+  worker.onmessage({ data: { id: 1, operation: 'inspect', args: { input: 'aー' } } });
+  assert.equal(messages[1].id, 1);
+  assert.equal(messages[1].result.restriction_level, 'HighlyRestrictive');
 });

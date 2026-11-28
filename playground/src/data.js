@@ -14,8 +14,8 @@ export function isControlCodepoint(cp) { return cp < 32 || (cp >= 0x7f && cp <= 
 
 export const COMPARISON = [
   ['Primary runtime', 'MoonBit · JS / WASM / native', 'C / C++ · Java', 'Python'],
-  ['Pair matching', 'Canonical skeleton keys', 'SpoofChecker + skeleton API', 'Glyphs against preferred scripts'],
+  ['Pair matching', 'Application confusable keys', 'SpoofChecker + skeleton API', 'Glyphs against preferred scripts'],
   ['Character evidence', 'Codepoint, script, target, rules', 'Check flags and restriction results', 'Confusable glyph candidates'],
   ['Batch grouping', 'Built-in skeleton buckets', 'Compose with skeleton API', 'Application-defined grouping'],
-  ['Standards coverage', 'Scoped implementation; gaps below', 'Broader Unicode security implementation', 'Mixed-script and homoglyph checks'],
+  ['Standards coverage', 'Restriction levels with the literal Allowed profile', 'Broader Unicode security implementation', 'Mixed-script and homoglyph checks'],
 ];

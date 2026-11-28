@@ -35,15 +35,18 @@ pub fn resolve_script_set(String) -> ScriptSet
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum RestrictionLevel {
+  AsciiOnly
   SingleScript
   HighlyRestrictive
   ModeratelyRestrictive
   MinimallyRestrictive
   Unrestricted
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for RestrictionLevel
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Script {
   Common
   Inherited
@@ -57,20 +60,22 @@ pub(all) enum Script {
   Katakana
   Hangul
   Unknown
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for Script
 
+#derive(@debug.Debug)
 pub(all) struct ScriptAnalysis {
   primary_script : Script
   scripts : Array[Script]
   is_mixed : Bool
   level : RestrictionLevel
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ScriptSet {
   All
   Scripts(Array[String])
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

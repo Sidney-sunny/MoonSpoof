@@ -39,7 +39,7 @@ export function Inspector({ engine, ready, bidi = false }) {
       </form>
       <div>{task.data && <><div className="section-line"><h3>{t('{level} risk signal', { level: t(task.data.risk_level) })}</h3><span>{t(task.data.primary_script)}</span></div>
         {bidi && <div className="bidi-views"><span className="muted">{t('Browser visual rendering')}</span><div className="rendered-source"><bdi dir="auto">{task.data.original}</bdi></div><span className="muted">{t('Stored source · controls escaped')}</span><code>{escapeControls(task.data.original)}</code></div>}
-        <div className="result-details"><div><span>{t('Skeleton')}</span><bdi className="mono">{task.data.skeleton}</bdi></div><div><span>{t('Restriction estimate')}</span><span>{t(task.data.restriction_level)}</span></div><div><span>{t('Identifier policy')}</span><span>{task.data.profile.valid ? t('Accepted') : t('Rejected')}</span></div></div>
+        <div className="result-details"><div><span>{t('Application key')}</span><bdi className="mono">{task.data.skeleton}</bdi></div><div><span>{t('Restriction level · literal Allowed')}</span><span>{t(task.data.restriction_level)}</span></div><div><span>{t('Identifier policy')}</span><span>{task.data.profile.valid ? t('Accepted') : t('Rejected')}</span></div></div>
         {!task.data.profile.valid && <p className="signal-text">{t(task.data.profile.error)}</p>}<Rules report={task.data} />
       </>}</div>
     </div>

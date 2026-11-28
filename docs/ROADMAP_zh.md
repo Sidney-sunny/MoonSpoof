@@ -2,7 +2,7 @@
 
 [English](../ROADMAP.md)
 
-规划更新于 2026-10-30。根据项目负责人反馈，项目已通过初审。本文不代表已经通过终审或投入生产使用。[验收检查](ACCEPTANCE_zh.md)记录已完成的 0.10.18 及 0.2.0 分发验证。
+[验收检查](ACCEPTANCE_zh.md)记录 2026 年 10 月 30 日的工具链和 0.2.0 分发验证。[当前对照用例](REVIEW_EVIDENCE_zh.md)说明 0.3.0 的交付范围与实测输出。
 
 ## 目标
 
@@ -14,7 +14,7 @@
 - 已实现 Unicode 16.0.0 NFD、完整默认大小写折叠、应用骨架键、字符诊断、自定义策略和批量碰撞分组。
 - 已有验证覆盖 19,965 条官方 NFD 向量、99,825 项断言，以及混淆映射、大小写折叠、键稳定性和完整码点空间的 4,456,448 项字系/状态/十进制属性断言。参见[实现范围与证据](SPECIFICATION_zh.md)。
 - 已固定九份 Unicode 来源及其校验值，支持校验后原子下载、直接读取官方规范化测试源，并固定 MoonBit 编译器版本。
-- 尚存缺口：旧诊断保持十一类命名字系，新增独立的完整字系、解析集合及可选原始码点 Identifier_Status API；可选十进制混用检查也已实现；规范等价闭包与双向骨架重排仍待实现；尚未记录真实应用接入。
+- 0.2.0 发布后的黑客松反馈推动了[限制等级评估和看板 WebAssembly 交付](ACCEPTANCE_zh.md)。规范等价闭包和双向骨架重排仍待实现。
 
 ## 里程碑顺序
 
@@ -43,14 +43,14 @@ M1–M4 已随 0.2.0 在下文声明范围内完成，不声称已有外部应�
 
 优先补齐字系分析限制，再考虑增加启发式风险分数。引入更精确的 Unicode 检查时，继续明确记录现有应用行为。
 
-已完成范围：完整属性、解析字系集合，以及可选的原始码点状态过滤。过滤器不是完整的 UTS #39 General Security Profile，规范等价闭包仍延后实现。旧限制等级估计保留已记录的缺口与行为。
+0.2.0 交付了完整属性、解析字系集合和可选的原始码点状态过滤。后续的限制等级修复使用这些属性。规范等价闭包仍待实现。
 
 验收条件：
 
 - [x] 已在[审核清单](../tools/data-generator/sources.json)中固定 ScriptExtensions、PropertyValueAliases、IdentifierStatus，包含严格解析、离线测试与可复现生成。
 - [x] 已提供完整属性名称和明确的 All/交集类型；[API 与兼容性契约](UNICODE_PROPERTIES_zh.md)保留旧枚举、估计值及默认策略，[回归测试](../moonspoof_scripts_test.mbt)覆盖集合解析。
 - [x] 已新增可选 Identifier_Status 过滤，提供首个失败字符的类型化证据：[实现](../src/security/identifier_status.mbt)与[测试](../moonspoof_status_test.mbt)。保持独立于应用语法和现有默认策略。
-- [x] 已补充共享/继承字符、CJK 组合及原先 Unknown 字系的[回归](../moonspoof_scripts_test.mbt)，以及[受限名称回归](../moonspoof_status_test.mbt)；[范围复核](SPECIFICATION_zh.md)记录旧限制等级估计保持不变及尚未完整实现的原因。
+- [x] 已补充共享或继承字符、CJK 组合及原先 Unknown 字系的[回归](../moonspoof_scripts_test.mbt)，以及[受限名称回归](../moonspoof_status_test.mbt)。
 - [x] 已同步更新 [API 契约](UNICODE_PROPERTIES_zh.md)、范围及双语接入说明。已有键保持不变；[迁移测试](../examples/registration/status_test.mbt)要求启用过滤时明确变更应用策略版本，并复核新增拒绝。
 
 ## M3：验证数字混用与参考行为

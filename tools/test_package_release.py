@@ -21,7 +21,7 @@ spec.loader.exec_module(release)
 def fixture_source():
     return {
         "moon.mod": b'name = "Sidney-sunny/moonspoof"\nversion = "0.2.0"\n',
-        ".moon-version": b"0.10.18+6c83a7f62\n",
+        ".moon-version": b"0.10.20+65efd5b93\n",
         "playground/package.json": b'{"version":"0.2.0"}\n',
         "tools/data-generator/sources.json": b'{"unicode_version":"16.0.0"}\n',
         "src/unicode/types.mbt": b"pub let unicode_version : UnicodeVersion = { major: 16, minor: 0, update: 0, }\n",
@@ -46,9 +46,9 @@ class FixtureTests(unittest.TestCase):
         self.commit = "a" * 40
         self.metadata = release.metadata_from_source(self.source, self.commit, 1793350800)
         self.engine = b"// fixture engine\nexport const version = '0.2.0';\n"
-        self.compiler = "moonc v0.10.18+6c83a7f62 (fixture compiler)"
+        self.compiler = "moonc v0.10.20+65efd5b93 (fixture compiler)"
         self.stamp = {
-            "schema": 1, "module": release.MODULE, "version": release.VERSION,
+            "schema": 1, "module": release.MODULE, "version": self.metadata["version"],
             "commit": self.commit, "dirty": False,
             "compiler_pin": self.metadata["compiler_pin"], "compiler": self.compiler,
             "engine_sha256": release.sha256(self.engine),
@@ -70,6 +70,31 @@ class FixtureTests(unittest.TestCase):
 
     def blobs(self):
         return release.assemble(self.source, self.metadata, self.engine, self.stamp_bytes, self.site)
+
+    def test_wasm_release_requires_matching_engine_site_and_loader(self):
+        wasm = b"\x00asm\x01\x00\x00\x00"
+        for name in ("moon.mod", "playground/package.json"):
+            self.source[name] = self.source[name].replace(b"0.2.0", b"0.3.0")
+        self.metadata = release.metadata_from_source(self.source, self.commit, 1793350800)
+        self.stamp["version"] = "0.3.0"
+        self.source[release.WASM_SOURCE] = b'pkgtype(kind: "foreign_library")\n'
+        self.source[release.WASM_LOADER] = b"// Fixture Wasm loader\n"
+        self.stamp["wasm_sha256"] = release.sha256(wasm)
+        self.refresh_site()
+        with self.assertRaisesRegex(ValueError, "WebAssembly engine SHA-256"):
+            self.blobs()
+        with self.assertRaisesRegex(ValueError, "Site is missing"):
+            release.assemble(self.source, self.metadata, self.engine, self.stamp_bytes, self.site, wasm)
+        self.site["assets/moonspoof-test.wasm"] = wasm
+        manifest = json.loads(self.site[release.SITE_FILES])
+        manifest["files"]["assets/moonspoof-test.wasm"] = release.sha256(wasm)
+        self.site[release.SITE_FILES] = release.json_bytes(manifest)
+        blobs = release.assemble(self.source, self.metadata, self.engine, self.stamp_bytes, self.site, wasm)
+        directory = self.save(blobs)
+        self.assertEqual(release.verify_release(directory)["version"], "0.3.0")
+        files = release.read_zip(blobs["moonspoof-0.3.0-engine.zip"])
+        self.assertEqual(files[release.WASM_ENGINE], wasm)
+        self.assertEqual(files["wasm.mjs"], self.source[release.WASM_LOADER])
 
     def save(self, blobs, name="release"):
         directory = self.directory / name
@@ -143,6 +168,23 @@ class FixtureTests(unittest.TestCase):
         for name, contents in mutations.items():
             with self.subTest(path=name), self.assertRaises(ValueError):
                 release.metadata_from_source({**self.source, name: contents}, self.commit, 1)
+
+    def test_original_release_compiler_remains_verifiable(self):
+        source = {**self.source, ".moon-version": b"0.10.18+6c83a7f62\n"}
+        metadata = release.metadata_from_source(source, self.commit, 1)
+        stamp = {**self.stamp, "compiler_pin": metadata["compiler_pin"],
+                 "compiler": "moonc v0.10.18+6c83a7f62 (fixture compiler)"}
+        site = dict(self.site)
+        site[release.BUILD_INFO] = release.json_bytes(stamp)
+        site[release.SITE_FILES] = release.json_bytes({
+            "schema": 1, "commit": self.commit,
+            "files": {name: release.sha256(contents) for name, contents in site.items()
+                      if name != release.SITE_FILES},
+        })
+        directory = self.save(release.assemble(
+            source, metadata, self.engine, release.json_bytes(stamp), site,
+        ))
+        self.assertEqual(release.verify_release(directory)["compiler"], stamp["compiler"])
 
     def test_changed_added_deleted_or_old_site_assets_are_rejected(self):
         for mutation in ("changed", "added", "deleted", "old", "missing"):

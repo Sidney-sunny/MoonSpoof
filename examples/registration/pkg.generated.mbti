@@ -11,25 +11,28 @@ import {
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) enum Decision {
   Accepted(StoredIdentifier)
   Duplicate(StoredIdentifier)
   Collision(StoredIdentifier, @security.DiagnosticReport)
   Rejected(String, @security.DiagnosticReport)
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct IndexVersion {
   library_version : String
   unicode_version : String
   key_policy : KeyPolicy
   application_policy_version : String
   profile : @security.IdentifierProfile
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum KeyPolicy {
   Sensitive
   Folded
-} derive(Eq, @debug.Debug)
+}
 
 pub struct Registry {
   // private fields
@@ -42,16 +45,18 @@ pub fn Registry::restore(Snapshot, KeyPolicy, validate_syntax~ : (String) -> Res
 pub fn Registry::snapshot(Self) -> Snapshot
 pub fn Registry::version(Self) -> IndexVersion
 
+#derive(@debug.Debug)
 pub(all) struct Snapshot {
   version : IndexVersion
   records : Array[StoredIdentifier]
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct StoredIdentifier {
   name : String
   key : String
   version : IndexVersion
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

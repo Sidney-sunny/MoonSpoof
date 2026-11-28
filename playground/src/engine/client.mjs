@@ -16,6 +16,10 @@ export class EngineClient {
       try {
         this.worker = this.createWorker();
         this.worker.onmessage = ({ data }) => {
+          if (data.startupError) {
+            this.fail(new Error(data.startupError));
+            return;
+          }
           if (data.ready) {
             clearTimeout(this.bootTimer);
             this.bootReject = null;

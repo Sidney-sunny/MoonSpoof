@@ -33,18 +33,20 @@ fn number_checked_syntax(name : String) -> Result[Unit, String] {
 }
 
 ///|
-fn print_decision(name : String, decision : @registration.Decision) -> Unit {
-  let quoted = name.to_json().stringify()
+fn print_decision(name : String, decision : @registry.Decision) -> Unit {
+  let quoted = @json.to_json(name).stringify()
   match decision {
     Accepted(record) =>
-      println("\{quoted}: ACCEPTED key=\{record.key.to_json().stringify()}")
+      println(
+        "\{quoted}: ACCEPTED key=\{@json.to_json(record.key).stringify()}",
+      )
     Duplicate(existing) =>
       println(
-        "\{quoted}: DUPLICATE existing=\{existing.name.to_json().stringify()}",
+        "\{quoted}: DUPLICATE existing=\{@json.to_json(existing.name).stringify()}",
       )
     Collision(existing, report) => {
       println(
-        "\{quoted}: COLLISION existing=\{existing.name.to_json().stringify()}",
+        "\{quoted}: COLLISION existing=\{@json.to_json(existing.name).stringify()}",
       )
       for char in report.char_diagnostics {
         if char.is_confusable {
@@ -64,7 +66,7 @@ fn print_decision(name : String, decision : @registration.Decision) -> Unit {
 ///|
 fn main {
   println("Opt-in decimal-system check")
-  let number_index = @registration.Registry::new(
+  let number_index = @registry.Registry::new(
     Folded,
     validate_syntax=number_checked_syntax,
     application_policy_version="demo-syntax-status-numbers-v1",
@@ -73,7 +75,7 @@ fn main {
     print_decision(name, number_index.register(name))
   }
   println("Opt-in Identifier_Status filter")
-  let status_index = @registration.Registry::new(
+  let status_index = @registry.Registry::new(
     Folded,
     validate_syntax=status_checked_syntax,
     application_policy_version="demo-syntax-status-v1",
@@ -81,7 +83,7 @@ fn main {
   for name in ["alice中文", "hello😀"] {
     print_decision(name, status_index.register(name))
   }
-  let index = @registration.Registry::new(
+  let index = @registry.Registry::new(
     Folded,
     validate_syntax=account_syntax,
     application_policy_version="demo-syntax-v1",
@@ -100,7 +102,7 @@ fn main {
     "Versioned snapshot: library=\{snapshot.version.library_version} Unicode=\{snapshot.version.unicode_version} application=\{snapshot.version.application_policy_version}",
   )
   match
-    @registration.Registry::restore(
+    @registry.Registry::restore(
       snapshot,
       Folded,
       validate_syntax=account_syntax,
@@ -113,7 +115,7 @@ fn main {
 
   // A policy version change requires revalidation, not relabelling old keys.
   match
-    @registration.Registry::restore(
+    @registry.Registry::restore(
       snapshot,
       Folded,
       validate_syntax=account_syntax,
@@ -123,7 +125,7 @@ fn main {
     Ok(_) => abort("Expected stale snapshot to require rebuilding")
   }
   match
-    @registration.Registry::rebuild(
+    @registry.Registry::rebuild(
       snapshot,
       Folded,
       validate_syntax=account_syntax,
@@ -139,7 +141,7 @@ fn main {
   }
 
   println("Key policy migration with a new conflict")
-  let folded = @registration.Registry::new(
+  let folded = @registry.Registry::new(
     Folded,
     validate_syntax=account_syntax,
     application_policy_version="demo-syntax-v1",
@@ -148,7 +150,7 @@ fn main {
     print_decision(name, folded.register(name))
   }
   match
-    @registration.Registry::rebuild(
+    @registry.Registry::rebuild(
       folded.snapshot(),
       Sensitive,
       validate_syntax=account_syntax,

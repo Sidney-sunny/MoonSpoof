@@ -2,7 +2,7 @@
 
 [English](UNICODE_PROPERTIES.md)
 
-新增 API 使用 Unicode 16.0.0 数据，补充旧 `Script` 枚举和 `analyze_scripts`，不改变骨架、持久化键、默认策略、风险规则或限制等级估计。
+这些 API 提供混合字系检测与限制等级使用的 Unicode 16.0.0 属性。
 
 ## 属性查询
 
@@ -36,7 +36,9 @@
 
 ## 兼容性与边界
 
-旧 API 保持不变，仍提供十一类命名字系及 Unknown 和有限的限制等级估计。它与解析集合检查可能不同：旧 Script 检查不认为 `aー` 混用，却认为 `ねガ` 混用；新检查将后者解析为同一个日文书写系统。应用应明确选择所需策略对应的 API。
+`is_mixed_script` 与 `is_mixed_script_resolved` 使用同一交集。交集非空或为 All 时，`is_single_script` 返回真。例如 `aー` 属于混合字系，`ねガ` 可由日文书写系统覆盖。MoonBit `Script` 枚举及使用该枚举的主字系和字系列表保留兼容表示。
+
+分类 API 新增 `RestrictionLevel::AsciiOnly`，部分结果与已发布的 0.2.0 不同。接入方需更新穷举匹配。使用禁止混合字系的策略时，应重新校验已存标识符。严格策略的注册索引可提升应用策略版本并从原始名称重建，以报告新拒绝的条目。[限制等级规则](SPECIFICATION_zh.md#限制等级)
 
 解析集合本身不验证标识符语法，不限制 Identifier_Status，不检查混合数字系统，不给出限制等级，也不保证名称安全。未分配字符可能得到单元素 Unknown 集合；空串解析为 All，但仍无法通过普通标识符校验。属性 API 不进行输入规范化或双向重排。
 
@@ -44,7 +46,7 @@
 
 `get_identifier_status(Int) -> IdentifierStatus` 按官方属性返回 `Allowed` 或 `Restricted`，缺省及无效码点均为 Restricted。`validate_identifier_status(String) -> Result[Unit, IdentifierStatusError]` 拒绝空输入（`Empty`）或首个 Restricted 字符（`RestrictedCharacter(issue)`）。issue 包含 `codepoint_index`（从零开始的 Unicode 标量序号）、`codepoint`、`codepoint_hex`。
 
-这是显式启用的原始码点过滤器，与 `validate_identifier` 及其不变的策略分开。它不检查 XID 语法、首字符、字系限制、碰撞策略或 Identifier_Type 原因。属性允许的标点及纯数字串可能通过，应用仍需组合自己的语法和碰撞检查。
+这是显式启用的原始码点过滤器，报告第一个受限字符。应用可以与 `validate_identifier`、语法检查和冲突检查组合使用。属性允许的标点和纯数字串可能通过此过滤器。
 
 过滤器未实现通用安全配置要求的规范等价闭包。例如 U+01EE 通过原始属性检查，其规范分解 U+01B7 U+030C 却无法通过。该行为已明确记录并测试，不得宣传为完整 UTS #39 General Security Profile 验证。[状态回归测试](../moonspoof_status_test.mbt)覆盖这一差异。
 
@@ -54,4 +56,4 @@
 
 生成数据后运行 `pnpm --dir playground run verify:unicode`。验证器独立读取已校验的官方文件，展开完整 0..0x10FFFF 空间，对照 Script、Script_Extensions、原始 Identifier_Status 属性及[十进制零字符代表](NUMBER_SYSTEMS_zh.md)：共 1,114,112 个码点、4,456,448 项属性断言。覆盖缺省值和代理码点，补充已有归一化/映射检查。
 
-[公开 API 回归测试](../moonspoof_scripts_test.mbt)覆盖日文、韩文、Han/Bopomofo、Devanagari、Thai、共享/继承字符、Unknown 及旧行为兼容性。浏览器 ABI 另提供用于参考验证的 `spoof_unicode_script(cp)`、`spoof_script_extensions(cp)`（JSON 数组）和 `spoof_identifier_status_allowed(cp)`（布尔值）。
+[公开 API 回归测试](../moonspoof_scripts_test.mbt)覆盖六档限制等级、日文、韩文、汉字与注音、天城文、泰文、共享或继承字符及 Unknown。独立 JavaScript 接口提供 `spoof_unicode_script(cp)`、`spoof_script_extensions(cp)`（JSON 数组）和 `spoof_identifier_status_allowed(cp)`（布尔值），供参考验证使用。

@@ -27,8 +27,10 @@ pub fn spoof_compare(a : String, b : String) -> String {
   let rep_a = @moonspoof.analyze_identifier(a)
   let rep_b = @moonspoof.analyze_identifier(b)
   object_json({
-    "are_confusable": (rep_a.skeleton == rep_b.skeleton).to_json(),
-    "are_confusable_ignore_case": @moonspoof.are_confusable_ignore_case(a, b).to_json(),
+    "are_confusable": @json.to_json(rep_a.skeleton == rep_b.skeleton),
+    "are_confusable_ignore_case": @json.to_json(
+      @moonspoof.are_confusable_ignore_case(a, b),
+    ),
     "a": report_json(rep_a),
     "b": report_json(rep_b),
   }).stringify()
@@ -56,18 +58,18 @@ pub fn spoof_batch_scan_with_options(
     @moonspoof.find_confusable_groups(names)
   }
   object_json({
-    "total_names": names.length().to_json(),
-    "group_count": groups.length().to_json(),
-    "ignore_case": ignore_case.to_json(),
-    "groups": groups
-    .map(fn(group) {
-      object_json({
-        "skeleton": group.skeleton.to_json(),
-        "count": group.members.length().to_json(),
-        "members": group.members.to_json(),
-      })
-    })
-    .to_json(),
+    "total_names": @json.to_json(names.length()),
+    "group_count": @json.to_json(groups.length()),
+    "ignore_case": @json.to_json(ignore_case),
+    "groups": @json.to_json(
+      groups.map(fn(group) {
+        object_json({
+          "skeleton": @json.to_json(group.skeleton),
+          "count": @json.to_json(group.members.length()),
+          "members": @json.to_json(group.members),
+        })
+      }),
+    ),
   }).stringify()
 }
 
@@ -82,7 +84,10 @@ pub fn spoof_validate_profile(input : String, is_permissive : Bool) -> String {
     Ok(_) => ""
     Err(message) => message
   }
-  object_json({ "valid": (error == "").to_json(), "error": error.to_json() }).stringify()
+  object_json({
+    "valid": @json.to_json(error == ""),
+    "error": @json.to_json(error),
+  }).stringify()
 }
 
 ///|
@@ -98,13 +103,29 @@ pub fn spoof_skeleton_case_folded(input : String) -> String {
 ///|
 pub fn spoof_get_restriction_info(input : String) -> String {
   let sa = @moonspoof.analyze_scripts(input)
+  let scripts = full_script_names(input)
   object_json({
-    "restriction_level": sa.level.to_string().to_json(),
-    "primary_script": sa.primary_script.to_string().to_json(),
-    "is_mixed": sa.is_mixed.to_json(),
-    "is_single_script": (sa.level == @moonspoof.RestrictionLevel::SingleScript).to_json(),
-    "scripts": sa.scripts.map(fn(script) { script.to_string() }).to_json(),
+    "restriction_level": @json.to_json(sa.level.to_string()),
+    "primary_script": @json.to_json(scripts.get(0).unwrap_or("Common")),
+    "is_mixed": @json.to_json(sa.is_mixed),
+    "is_single_script": @json.to_json(!sa.is_mixed),
+    "scripts": @json.to_json(scripts),
   }).stringify()
+}
+
+///|
+fn full_script_names(input : String) -> Array[String] {
+  let scripts : Array[String] = []
+  for ch in input {
+    let name = @moonspoof.get_unicode_script(ch.to_int())
+    if name != "Common" &&
+      name != "Inherited" &&
+      name != "Unknown" &&
+      !scripts.contains(name) {
+      scripts.push(name)
+    }
+  }
+  scripts
 }
 
 ///|
@@ -119,7 +140,7 @@ pub fn spoof_unicode_script(cp : Int32) -> String {
 
 ///|
 pub fn spoof_script_extensions(cp : Int32) -> String {
-  @moonspoof.get_script_extensions(cp).to_json().stringify()
+  @json.to_json(@moonspoof.get_script_extensions(cp)).stringify()
 }
 
 ///|
@@ -137,7 +158,7 @@ pub fn spoof_decimal_zero(cp : Int32) -> Int32 {
 
 ///|
 pub fn spoof_decimal_systems(input : String) -> String {
-  @moonspoof.get_decimal_systems(input).to_json().stringify()
+  @json.to_json(@moonspoof.get_decimal_systems(input)).stringify()
 }
 
 ///|

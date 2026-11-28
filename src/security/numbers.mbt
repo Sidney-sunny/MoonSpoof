@@ -1,11 +1,12 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct MixedNumberIssue {
   codepoint_index : Int32
   codepoint : Int32
   codepoint_hex : String
   first_decimal_zero : Int32
   decimal_zero : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn get_decimal_zero(cp : Int32) -> Int32? {

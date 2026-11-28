@@ -1,10 +1,11 @@
 // Package batch: High-throughput username & identifier collision scanner
 
 ///|
+#derive(Debug)
 pub(all) struct ConfusableGroup {
   skeleton : String
   members : Array[String]
-} derive(Debug)
+}
 
 ///|
 fn group_by_key(

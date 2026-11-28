@@ -34,6 +34,7 @@ pub fn validate_number_systems(String) -> Result[Unit, MixedNumberIssue]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct CharDiagnostic {
   char : Char
   codepoint : Int32
@@ -43,8 +44,9 @@ pub(all) struct CharDiagnostic {
   is_bidi : Bool
   is_confusable : Bool
   confusable_target : String
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct DiagnosticReport {
   original : String
   skeleton : String
@@ -52,47 +54,53 @@ pub(all) struct DiagnosticReport {
   risk_level : SecurityRiskLevel
   char_diagnostics : Array[CharDiagnostic]
   rules_triggered : Array[String]
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct IdentifierProfile {
   allow_mixed_script : Bool
   allow_invisible : Bool
   max_length : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn IdentifierProfile::default() -> Self
 pub fn IdentifierProfile::permissive() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IdentifierStatus {
   Allowed
   Restricted
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IdentifierStatusError {
   Empty
   RestrictedCharacter(IdentifierStatusIssue)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct IdentifierStatusIssue {
   codepoint_index : Int32
   codepoint : Int32
   codepoint_hex : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MixedNumberIssue {
   codepoint_index : Int32
   codepoint : Int32
   codepoint_hex : String
   first_decimal_zero : Int32
   decimal_zero : Int32
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SecurityRiskLevel {
   Safe
   Low
   Medium
   High
   Critical
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for SecurityRiskLevel
 
 // Type aliases

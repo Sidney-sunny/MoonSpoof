@@ -41,6 +41,20 @@ test('startup timeout terminates a worker that never becomes ready', async () =>
   assert.equal(worker.terminated, true); assert.equal(client.pending.size, 0);
 });
 
+test('a Wasm load failure rejects startup immediately and can be retried', async () => {
+  const workers = [new WorkerDouble(), new WorkerDouble()];
+  let count = 0;
+  const client = new EngineClient(() => workers[count++]);
+  const first = client.ready();
+  workers[0].deliver({ startupError: 'Wasm failed to load' });
+  await assert.rejects(first, /Wasm failed to load/);
+  assert.equal(workers[0].terminated, true);
+  const second = client.ready();
+  workers[1].deliver({ ready: true });
+  await second;
+  client.dispose();
+});
+
 test('constructor errors recover instead of retaining a rejected promise', async () => {
   let count = 0;
   const worker = new WorkerDouble();

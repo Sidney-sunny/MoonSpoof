@@ -37,9 +37,34 @@ fn main raise {
   println("Public registry consumer passed")
 }
 '''
-    if tuple(map(int, args.version.split("."))) >= (0, 2, 0):
+    version = tuple(map(int, args.version.split(".")))
+    if version >= (0, 2, 0):
         main = main.replace('fn main raise {', 'fn main raise {\n'
                             f'  assert_eq(@moonspoof.get_library_version(), "{args.version}")')
+    if version >= (0, 3, 0):
+        main = main.replace('  println("Public registry consumer passed")', r'''  assert_eq(@moonspoof.get_restriction_level("alice"), @moonspoof.RestrictionLevel::AsciiOnly)
+  assert_eq(@moonspoof.get_restriction_level("中文ㄅ"), @moonspoof.RestrictionLevel::SingleScript)
+  assert_eq(@moonspoof.resolve_script_set("中文ㄅ"), @moonspoof.ScriptSet::Scripts(["Hanb"]))
+  assert_eq(@moonspoof.get_restriction_level("aअ"), @moonspoof.RestrictionLevel::ModeratelyRestrictive)
+  assert_true(@moonspoof.is_mixed_script("aー"))
+  assert_eq(@moonspoof.get_script_extensions(0x30FC), ["Hiragana", "Katakana"])
+  assert_eq(@moonspoof.resolve_script_set("aー"), @moonspoof.ScriptSet::Scripts([]))
+  assert_eq(@moonspoof.get_restriction_level("aー"), @moonspoof.RestrictionLevel::HighlyRestrictive)
+  assert_eq(@moonspoof.resolve_script_set("あー"), @moonspoof.ScriptSet::Scripts(["Hiragana", "Jpan"]))
+  assert_eq(@moonspoof.get_restriction_level("あー"), @moonspoof.RestrictionLevel::SingleScript)
+  assert_eq(@moonspoof.get_restriction_level("\u01EE"), @moonspoof.RestrictionLevel::SingleScript)
+  assert_eq(@moonspoof.get_restriction_level("\u01B7\u030C"), @moonspoof.RestrictionLevel::Unrestricted)
+  assert_eq(@moonspoof.skeleton("\u01EE"), @moonspoof.skeleton("\u01B7\u030C"))
+  let first = "A1<\u05E9\u05C2"
+  let second = "\u0391\u05E9\u05BA>1"
+  assert_eq(@moonspoof.skeleton(first), "Al<\u05E9\u0307")
+  assert_eq(@moonspoof.skeleton(second), "A\u05E9\u0307>l")
+  assert_false(@moonspoof.are_confusable(first, second))
+  assert_eq(@moonspoof.skeleton("abc\u202E.txt"), "abc.txt")
+  assert_true(@moonspoof.has_bidi_override("abc\u202E.txt"))
+  assert_true(@moonspoof.validate_identifier("ねガ") is Ok(_))
+  assert_true(@moonspoof.validate_identifier("aअ") is Err(_))
+  println("Public registry consumer passed")''')
     (consumer / "main.mbt").write_text(main, encoding="utf-8")
     def run(command, label):
         result = subprocess.run(
@@ -57,7 +82,7 @@ fn main raise {
     for target in ("wasm", "js"):
         run(["moon", "run", ".", "--target", target], target)
         print(f"Sidney-sunny/moonspoof@{args.version}: public registry consumer passed ({target})")
-    if tuple(map(int, args.version.split("."))) >= (0, 2, 0):
+    if version >= (0, 2, 0):
         installed = consumer / ".mooncakes" / "Sidney-sunny" / "moonspoof"
         for notice in ("LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/UNICODE-3.0.txt",
                        "licenses/Manrope-OFL-1.1.txt", "licenses/React-MIT.txt", "licenses/Vite-LICENSE.txt"):
