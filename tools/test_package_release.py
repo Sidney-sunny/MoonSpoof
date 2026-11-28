@@ -75,8 +75,10 @@ class FixtureTests(unittest.TestCase):
         wasm = b"\x00asm\x01\x00\x00\x00"
         for name in ("moon.mod", "playground/package.json"):
             self.source[name] = self.source[name].replace(b"0.2.0", b"0.3.0")
+        self.source[".moon-version"] = b"1.0.0-rc1+3c0520448\n"
         self.metadata = release.metadata_from_source(self.source, self.commit, 1793350800)
-        self.stamp["version"] = "0.3.0"
+        self.stamp.update(version="0.3.0", compiler_pin=self.metadata["compiler_pin"],
+                          compiler="moonc v1.0.0-rc1+3c0520448 (fixture compiler)")
         self.source[release.WASM_SOURCE] = b'pkgtype(kind: "foreign_library")\n'
         self.source[release.WASM_LOADER] = b"// Fixture Wasm loader\n"
         self.stamp["wasm_sha256"] = release.sha256(wasm)

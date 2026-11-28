@@ -2,11 +2,23 @@
 
 [English](ACCEPTANCE.md)
 
-2026-10-30 使用 `moonc v0.10.18+6c83a7f62`、`moon 0.1.20261028` 检查。本文按负责人提供的九项要求记录工程证据，是仓库文档，不是提交表格，也不代表官方已验收。
+## 十一月验收证据
 
-本文保留原始发布检查结果；当前源码已更新工具链，详见 [2026-11-14 兼容记录](TOOLCHAIN_COMPATIBILITY_zh.md)。复现下列原始版本与命令时应检出 `v0.2.0` tag。
+以下是公开 `main` 快照的工程核对记录，验收结果以组委会通知为准。
 
-复审请见 [0.3.0 实现范围与对照用例](REVIEW_EVIDENCE_zh.md)，其中列出应用混淆键与限制等级的实测输出，以及与标准 LTR 骨架和规范等价配置的差异。下文为十月发布的 `v0.2.0` 检查结果。
+| 要求 | 可复现证据 |
+| --- | --- |
+| 主要使用 MoonBit，编译器不低于 `1.0.0-rc1` | 核心和 Wasm 绑定使用 MoonBit，[`.moon-version`](../.moon-version) 将 CI 和 Pages 固定到 `1.0.0-rc1+3c0520448`。[构建说明](TOOLCHAIN_COMPATIBILITY_zh.md) |
+| 公开仓库与清晰提交 | [GitHub main 提交历史](https://github.com/Sidney-sunny/MoonSpoof/commits/main/) |
+| 实现与声明范围一致 | [双向文本与共享字系的逐项对照](REVIEW_EVIDENCE_zh.md) |
+| README 可复现 | [安装、API 用法和示例](README_zh.md) |
+| CI 包含检查、构建、测试 | [引擎和看板 CI](https://github.com/Sidney-sunny/MoonSpoof/actions/workflows/ci.yml) 覆盖 Wasm、JavaScript、native |
+| 可运行示例 | `moon run cmd/main` 和 `moon run cmd/registration` |
+| 核心路径测试 | [限制等级与混合字系测试](../moonspoof_scripts_test.mbt)、[成对比较与批量回归](../moonspoof_adversarial_test.mbt)、[ICU 对照](REFERENCE_COMPARISON_zh.md)与 [Wasm 测试](../playground/tests/engine.test.mjs) |
+| Mooncakes 发布 | [公开包 0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof)。CI 使用固定工具链安装该版本，并在 Wasm 和 JavaScript 上运行独立消费样例 |
+| 开源许可证与上游声明 | [Apache-2.0](../LICENSE)、[OSI 许可条目](https://opensource.org/license/apache-2-0)及[上游声明](THIRD_PARTY_NOTICES_zh.md) |
+
+下文为 2026 年 10 月 30 日的历史检查，使用 `moonc v0.10.18+6c83a7f62` 和 `moon 0.1.20261028`。复现该记录时请检出 `v0.2.0`。
 
 ## 九项检查结果
 

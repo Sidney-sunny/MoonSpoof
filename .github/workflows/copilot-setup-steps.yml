@@ -31,7 +31,7 @@ jobs:
 
       - name: Set up MoonBit
         run: |
-          MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"
           export MOONBIT_INSTALL_VERSION
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"

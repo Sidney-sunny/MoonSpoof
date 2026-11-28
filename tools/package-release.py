@@ -17,7 +17,7 @@ import zipfile
 
 
 RELEASE_VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
-REVIEWED_COMPILERS = {"0.10.18+6c83a7f62", "0.10.20+65efd5b93"}
+REVIEWED_COMPILERS = {"0.10.18+6c83a7f62", "0.10.20+65efd5b93", "1.0.0-rc1+3c0520448"}
 MODULE = "Sidney-sunny/moonspoof"
 LICENSE_PATHS = (
     "LICENSE",

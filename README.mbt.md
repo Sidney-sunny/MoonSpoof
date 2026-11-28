@@ -21,7 +21,7 @@ Application keys include fullwidth folding and repeated mapping. Restriction lev
 
 ## Usage
 
-Install with `moon add Sidney-sunny/moonspoof` and import `"Sidney-sunny/moonspoof" @moonspoof` in your package. Source development uses the compiler pinned in `.moon-version` (0.10.20). See the [toolchain compatibility record](docs/TOOLCHAIN_COMPATIBILITY.md) and [third-party notices](THIRD_PARTY_NOTICES.md) when building or redistributing generated data or engine artifacts.
+Install with `moon add Sidney-sunny/moonspoof` and import `"Sidney-sunny/moonspoof" @moonspoof` in your package. The current source builds use MoonBit `1.0.0-rc1`; see the [toolchain guide](docs/TOOLCHAIN_COMPATIBILITY.md). Redistribution of generated data and engine artifacts requires retaining the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ```moonbit nocheck
 ///|

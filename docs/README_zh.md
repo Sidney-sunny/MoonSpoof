@@ -11,7 +11,7 @@
 
 ## 引擎能力
 
-开发与 CI 使用 `moonc 0.10.20+65efd5b93`，即 2026-11-14 实际验证的官方 `latest`。[工具链兼容记录](TOOLCHAIN_COMPATIBILITY_zh.md)包含后端范围与复现命令。当前版本为 [Mooncakes 0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof)。[0.2.0 发布归档](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.2.0)保留原始 0.10.18 构建证据。参见[第三方声明](THIRD_PARTY_NOTICES_zh.md)。
+源码开发、固定版本 CI 和演示站部署使用 `moonc 1.0.0-rc1+3c0520448`。库已发布为 [Mooncakes 0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof)。[工具链指南](TOOLCHAIN_COMPATIBILITY_zh.md)提供复现步骤，另见[验收证据](ACCEPTANCE_zh.md#十一月验收证据)与[第三方声明](THIRD_PARTY_NOTICES_zh.md)。
 
 | 混淆键 | 字符证据 | 批量分组 |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ let candidate = "p\u0430ypal"
 
 <details><summary><strong>从源码构建与验证</strong></summary>
 
-按[官方说明](https://www.moonbitlang.com/download/)安装 MoonBit CLI；将 `MOONBIT_INSTALL_VERSION` 设为 [`.moon-version`](../.moon-version) 中的值即可复现已验证的编译器 `0.10.20+65efd5b93`。安装后执行 `moon version --all` 记录实际版本，再生成和格式化应使用同一版本。
+当前源码使用 MoonBit `1.0.0-rc1`。安装前将 `MOONBIT_INSTALL_VERSION` 设为 `python tools/verify-toolchain.py --installer-version` 的输出，安装后运行 `python tools/verify-toolchain.py` 核对编译器修订版。生成接口和格式化时也使用固定版本。[官方安装说明](https://www.moonbitlang.com/download/) · [工具链指南](TOOLCHAIN_COMPATIBILITY_zh.md)
 
 库和两个 CLI 示例覆盖 WASM、JavaScript（Node.js 22.22.1）与 native。演示站用 pnpm 11.14.0 和已提交的锁文件打包 WebAssembly。CI 在 Ubuntu 上以固定编译器和官方 `latest` 检查三个目标。Pages 与 Copilot 使用固定版本。
 

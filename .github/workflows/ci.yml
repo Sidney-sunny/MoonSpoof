@@ -24,7 +24,7 @@ jobs:
           java-version: '21'
       - name: Install pinned MoonBit compiler
         run: |
-          MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+          MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"
           export MOONBIT_INSTALL_VERSION
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
@@ -52,7 +52,7 @@ jobs:
           if [ "${{ matrix.toolchain }}" = latest ]; then
             export MOONBIT_INSTALL_VERSION=latest
           else
-            MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+            MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"
             export MOONBIT_INSTALL_VERSION
           fi
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
@@ -91,7 +91,7 @@ jobs:
           if [ "${{ matrix.toolchain }}" = latest ]; then
             export MOONBIT_INSTALL_VERSION=latest
           else
-            MOONBIT_INSTALL_VERSION="$(cat .moon-version)"
+            MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"
             export MOONBIT_INSTALL_VERSION
           fi
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash

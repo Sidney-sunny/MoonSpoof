@@ -2,11 +2,23 @@
 
 [Chinese](ACCEPTANCE_zh.md)
 
-Checked 2026-10-30 with `moonc v0.10.18+6c83a7f62` and `moon 0.1.20261028`. This repository report records engineering evidence against the owner's nine requirements; it is not a submission form or official acceptance.
+## November acceptance evidence
 
-This is the original release audit. Current source uses the newer compiler documented in the [2026-11-14 compatibility record](TOOLCHAIN_COMPATIBILITY.md); use the `v0.2.0` tag for the original pin and reproduction commands below.
+This section records engineering evidence for the public `main` snapshot. The organizer determines the official result.
 
-For the current package and re-review, see the [0.3.0 scope and comparison cases](REVIEW_EVIDENCE.md). It records actual application-key and restriction-level outputs, including where they differ from the standard LTR skeleton or canonical-equivalence profile. The results below are for the October 0.2.0 release.
+| Requirement | Evidence |
+| --- | --- |
+| MoonBit implementation and compiler ≥ `1.0.0-rc1` | MoonBit implements the core and Wasm bindings. [`.moon-version`](../.moon-version) pins `1.0.0-rc1+3c0520448` for CI and Pages. [Build instructions](TOOLCHAIN_COMPATIBILITY.md) |
+| Public repository and clear history | [GitHub main history](https://github.com/Sidney-sunny/MoonSpoof/commits/main/) |
+| Core features match the stated scope | [Exact bidi and shared-script outputs](REVIEW_EVIDENCE.md) |
+| Reproducible README | [Installation, API usage and examples](../README.md) |
+| CI for check, build and test | [Engine and showcase workflow](https://github.com/Sidney-sunny/MoonSpoof/actions/workflows/ci.yml) runs those stages on Wasm, JavaScript and native |
+| Runnable examples | `moon run cmd/main` and `moon run cmd/registration` |
+| Core-path tests | [Restriction and mixed-script tests](../moonspoof_scripts_test.mbt), [pair and batch regressions](../moonspoof_adversarial_test.mbt), [ICU comparison](REFERENCE_COMPARISON.md) and [Wasm tests](../playground/tests/engine.test.mjs) |
+| Published package | [Mooncakes 0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof). The CI consumer installs it with the pinned toolchain and runs it on Wasm and JavaScript |
+| License and notices | [Apache-2.0](../LICENSE), [OSI listing](https://opensource.org/license/apache-2-0) and [upstream notices](../THIRD_PARTY_NOTICES.md) |
+
+The October audit below was checked on 2026-10-30 with `moonc v0.10.18+6c83a7f62` and `moon 0.1.20261028`. Use the `v0.2.0` tag to reproduce those results.
 
 ## Result against the nine requirements
 

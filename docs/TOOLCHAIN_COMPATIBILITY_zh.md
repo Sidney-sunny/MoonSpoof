@@ -2,7 +2,11 @@
 
 [English](TOOLCHAIN_COMPATIBILITY.md) · [README](README_zh.md)
 
-2026-11-14 在 Windows x64 验证。[MoonBit 官方下载页](https://www.moonbitlang.com/download/)的正式版安装器将 `latest` 解析为 `moonc 0.10.20+65efd5b93`（2026-11-05），项目已将该版本写入 [`.moon-version`](../.moon-version)。安装后的全部二进制文件均通过官方 `moonbit-windows-x86_64.sha256` 校验。
+当前 `main` 固定 `moonc 1.0.0-rc1+3c0520448`，该版本于 2026 年 11 月 26 日发布。CI、Pages 和 Copilot 安装这一精确构建。GitHub `v0.3.0` 标签保留当时的 `0.10.20` 配置。[MoonBit 1.0 RC 公告](https://www.moonbitlang.com/blog/moonbit-1-0-rc)
+
+## 旧工具链验证记录
+
+2026-11-14 在 Windows x64 验证。[MoonBit 官方下载页](https://www.moonbitlang.com/download/)的正式版安装器将 `latest` 解析为 `moonc 0.10.20+65efd5b93`（2026-11-05），这一版本保存在 [`v0.3.0` 标签](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.3.0/.moon-version)。安装后的全部二进制文件均通过官方 `moonbit-windows-x86_64.sha256` 校验。
 
 ## 实际工具链
 
@@ -43,10 +47,10 @@ JavaScript 检查使用 Node.js 22.22.1、pnpm 11.14.0。可选参考对照使�
 
 ## 复现
 
-使用官方安装器，并指定 `.moon-version` 中的版本。PowerShell 示例：
+使用校验脚本输出的安装版本字符串，脚本会对下载地址中的 `+` 进行 URL 编码。PowerShell 示例：
 
 ```powershell
-$env:MOONBIT_INSTALL_VERSION = (Get-Content .moon-version).Trim()
+$env:MOONBIT_INSTALL_VERSION = (python tools/verify-toolchain.py --installer-version)
 irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
 moon version --all
 python tools/verify-toolchain.py
@@ -62,10 +66,10 @@ foreach ($backend in @('wasm', 'js', 'native')) {
 pnpm --dir playground install --frozen-lockfile
 pnpm --dir playground run check
 pnpm --dir playground run verify:unicode
-python tools/verify-registry-consumer.py --version 0.2.0
+python tools/verify-registry-consumer.py --version 0.3.0
 ```
 
-Linux/macOS 使用官方 Unix 安装器，将 `MOONBIT_INSTALL_VERSION` 设为 `$(cat .moon-version)`，并将 `$HOME/.moon/bin` 加入 `PATH`。本地验证日志位于 `_build/toolchain-upgrade/`，属于忽略的构建输出。
+Linux/macOS 在运行官方 Unix 安装器前执行 `export MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"`，安装后将 `$HOME/.moon/bin` 加入 `PATH`。
 
 ## 持续检查
 

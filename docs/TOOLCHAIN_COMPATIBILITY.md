@@ -2,10 +2,14 @@
 
 [Chinese](TOOLCHAIN_COMPATIBILITY_zh.md) · [README](../README.md)
 
+The current `main` pin is `moonc 1.0.0-rc1+3c0520448`, released on 2026-11-26. CI, Pages and the Copilot setup install the exact build. The GitHub `v0.3.0` tag retains its original `0.10.20` pin. [MoonBit 1.0 RC announcement](https://www.moonbitlang.com/blog/moonbit-1-0-rc)
+
+## Previous toolchain verification
+
 Verified on 2026-11-14 on Windows x64. The official release installer at the
 [MoonBit download page](https://www.moonbitlang.com/download/) resolved `latest`
-to `moonc 0.10.20+65efd5b93` (2026-11-05). This version is recorded in
-[`.moon-version`](../.moon-version). All installed binaries matched the official
+to `moonc 0.10.20+65efd5b93` (2026-11-05). This version is recorded at the
+[`v0.3.0` tag](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.3.0/.moon-version). All installed binaries matched the official
 `moonbit-windows-x86_64.sha256` checksums.
 
 ## Actual toolchain
@@ -60,10 +64,10 @@ promotion; compilation and the checks above complete successfully.
 
 ## Reproduce
 
-Install the official release with the version in `.moon-version`. For PowerShell:
+Use the version selector emitted by the verifier. It percent-encodes `+` for the download URL. For PowerShell:
 
 ```powershell
-$env:MOONBIT_INSTALL_VERSION = (Get-Content .moon-version).Trim()
+$env:MOONBIT_INSTALL_VERSION = (python tools/verify-toolchain.py --installer-version)
 irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
 moon version --all
 python tools/verify-toolchain.py
@@ -79,12 +83,10 @@ foreach ($backend in @('wasm', 'js', 'native')) {
 pnpm --dir playground install --frozen-lockfile
 pnpm --dir playground run check
 pnpm --dir playground run verify:unicode
-python tools/verify-registry-consumer.py --version 0.2.0
+python tools/verify-registry-consumer.py --version 0.3.0
 ```
 
-On Linux/macOS, use the official Unix installer with
-`MOONBIT_INSTALL_VERSION="$(cat .moon-version)"` and add `$HOME/.moon/bin` to `PATH`.
-The local validation logs are in `_build/toolchain-upgrade/` (ignored build output).
+On Linux/macOS, export `MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"` before running the official Unix installer and add `$HOME/.moon/bin` to `PATH`.
 
 ## Continuous compatibility checks
 

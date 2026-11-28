@@ -5,15 +5,22 @@ import argparse
 import re
 import subprocess
 import json
+from urllib.parse import quote
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--allow-unpinned", action="store_true",
-                    help="Report the installed compiler for rolling latest-toolchain CI")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--allow-unpinned", action="store_true",
+                  help="Report the installed compiler for rolling latest-toolchain CI")
+mode.add_argument("--installer-version", action="store_true",
+                  help="Print the URL-safe version selector for the official installer")
 args = parser.parse_args()
 expected = (root / ".moon-version").read_text(encoding="utf-8").strip()
-if not re.fullmatch(r"\d+\.\d+\.\d+\+[0-9a-f]+", expected):
+if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\+[0-9a-f]+", expected):
     raise SystemExit("Expected an exact MoonBit compiler version and revision in .moon-version")
+if args.installer_version:
+    print(quote(expected, safe=""))
+    raise SystemExit(0)
 output = subprocess.check_output(["moonc", "-v"], text=True, encoding="utf-8").strip()
 if not args.allow_unpinned and not re.search(rf"\bv{re.escape(expected)}(?:\s|$)", output):
     raise SystemExit(f"Compiler mismatch: expected {expected}; got {output}")
