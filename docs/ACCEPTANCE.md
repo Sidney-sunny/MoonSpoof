@@ -8,7 +8,7 @@ This section records engineering evidence for the public `main` snapshot. The or
 
 | Requirement | Evidence |
 | --- | --- |
-| MoonBit implementation and compiler ≥ `1.0.0-rc1` | MoonBit implements the core and Wasm bindings. [`.moon-version`](../.moon-version) pins `1.0.0-rc1+3c0520448` for CI and Pages. [Build instructions](TOOLCHAIN_COMPATIBILITY.md) |
+| MoonBit implementation and compiler ≥ `1.0.0-rc1` | MoonBit implements the core and Wasm bindings. The [November snapshot](https://github.com/Sidney-sunny/MoonSpoof/blob/f9e414d6d8ad324dc4bfe186acc734c1a498e2e8/.moon-version) pinned `1.0.0-rc1+3c0520448`. See the [current pin](../.moon-version) and [build instructions](TOOLCHAIN_COMPATIBILITY.md). |
 | Public repository and clear history | [GitHub main history](https://github.com/Sidney-sunny/MoonSpoof/commits/main/) |
 | Core features match the stated scope | [Exact bidi and shared-script outputs](REVIEW_EVIDENCE.md) |
 | Reproducible README | [Installation, API usage and examples](../README.md) |

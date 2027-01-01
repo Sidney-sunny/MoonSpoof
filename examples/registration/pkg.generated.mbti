@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Sidney-sunny/moonspoof/examples/registration"
 
 import {
@@ -34,9 +34,7 @@ pub(all) enum KeyPolicy {
   Folded
 }
 
-pub struct Registry {
-  // private fields
-}
+type Registry
 pub fn Registry::new(KeyPolicy, validate_syntax~ : (String) -> Result[Unit, String], application_policy_version~ : String, profile? : @security.IdentifierProfile) -> Self
 pub fn Registry::rebuild(Snapshot, KeyPolicy, validate_syntax~ : (String) -> Result[Unit, String], application_policy_version~ : String, profile? : @security.IdentifierProfile) -> Result[Self, Array[Decision]]
 pub fn Registry::records(Self) -> Array[StoredIdentifier]

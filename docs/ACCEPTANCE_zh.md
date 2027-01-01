@@ -8,7 +8,7 @@
 
 | 要求 | 可复现证据 |
 | --- | --- |
-| 主要使用 MoonBit，编译器不低于 `1.0.0-rc1` | 核心和 Wasm 绑定使用 MoonBit，[`.moon-version`](../.moon-version) 将 CI 和 Pages 固定到 `1.0.0-rc1+3c0520448`。[构建说明](TOOLCHAIN_COMPATIBILITY_zh.md) |
+| 主要使用 MoonBit，编译器不低于 `1.0.0-rc1` | 核心和 Wasm 绑定使用 MoonBit。[十一月快照](https://github.com/Sidney-sunny/MoonSpoof/blob/f9e414d6d8ad324dc4bfe186acc734c1a498e2e8/.moon-version)固定使用 `1.0.0-rc1+3c0520448`。另见[当前固定版本](../.moon-version)和[构建说明](TOOLCHAIN_COMPATIBILITY_zh.md)。 |
 | 公开仓库与清晰提交 | [GitHub main 提交历史](https://github.com/Sidney-sunny/MoonSpoof/commits/main/) |
 | 实现与声明范围一致 | [双向文本与共享字系的逐项对照](REVIEW_EVIDENCE_zh.md) |
 | README 可复现 | [安装、API 用法和示例](README_zh.md) |

@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://mooncakes.io/modules/Sidney-sunny/moonspoof"><img alt="Mooncakes" src="https://img.shields.io/badge/mooncakes.io-Sidney--sunny%2Fmoonspoof-ff813f?style=flat-square" /></a>
   <a href="https://github.com/Sidney-sunny/MoonSpoof"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-Sidney--sunny%2FMoonSpoof-181717?style=flat-square&logo=github" /></a>
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-334155?style=flat-square" />
+  <img alt="Version 0.3.1" src="https://img.shields.io/badge/Version-0.3.1-334155?style=flat-square" />
   <img alt="Unicode 16.0" src="https://img.shields.io/badge/Unicode-16.0.0-334155?style=flat-square" /> <img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-334155?style=flat-square" /></p>
 
 <p align="center">为 MoonBit 提供 Unicode 混淆键、字符证据与批量冲突检测。</p>
@@ -11,7 +11,7 @@
 
 ## 引擎能力
 
-源码开发、固定版本 CI 和演示站部署使用 `moonc 1.0.0-rc1+3c0520448`。库已发布为 [Mooncakes 0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof)。[工具链指南](TOOLCHAIN_COMPATIBILITY_zh.md)提供复现步骤，另见[验收证据](ACCEPTANCE_zh.md#十一月验收证据)与[第三方声明](THIRD_PARTY_NOTICES_zh.md)。
+源码开发、固定版本 CI 和演示站部署使用 `moonc 1.0.0-rc3+59b6157b9`。库已发布为 [Mooncakes 0.3.1](https://mooncakes.io/modules/Sidney-sunny/moonspoof)。[工具链指南](TOOLCHAIN_COMPATIBILITY_zh.md)提供复现步骤，另见[验收证据](ACCEPTANCE_zh.md#十一月验收证据)与[第三方声明](THIRD_PARTY_NOTICES_zh.md)。
 
 | 混淆键 | 字符证据 | 批量分组 |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ let candidate = "p\u0430ypal"
 
 <details><summary><strong>从源码构建与验证</strong></summary>
 
-当前源码使用 MoonBit `1.0.0-rc1`。安装前将 `MOONBIT_INSTALL_VERSION` 设为 `python tools/verify-toolchain.py --installer-version` 的输出，安装后运行 `python tools/verify-toolchain.py` 核对编译器修订版。生成接口和格式化时也使用固定版本。[官方安装说明](https://www.moonbitlang.com/download/) · [工具链指南](TOOLCHAIN_COMPATIBILITY_zh.md)
+当前源码使用 MoonBit `1.0.0-rc3`。安装前将 `MOONBIT_INSTALL_VERSION` 设为 `python tools/verify-toolchain.py --installer-version` 的输出，安装后运行 `python tools/verify-toolchain.py` 核对编译器修订版。生成接口和格式化时也使用固定版本。[官方安装说明](https://www.moonbitlang.com/download/) · [工具链指南](TOOLCHAIN_COMPATIBILITY_zh.md)
 
 库和两个 CLI 示例覆盖 WASM、JavaScript（Node.js 22.22.1）与 native。演示站用 pnpm 11.14.0 和已提交的锁文件打包 WebAssembly。CI 在 Ubuntu 上以固定编译器和官方 `latest` 检查三个目标。Pages 与 Copilot 使用固定版本。
 
@@ -104,13 +104,20 @@ moon build
 moon test
 moon test --target js
 moon test --target native
-pnpm --dir playground run check
+moon run cmd/main
+moon run cmd/registration
+
 python tools/data-generator/generate.py
 moon info
 moon fmt
-pnpm --dir playground run verify:unicode
-moon run cmd/main
-moon run cmd/registration
+Push-Location playground
+try {
+  pnpm install --frozen-lockfile
+  pnpm run check
+  pnpm run verify:unicode
+} finally {
+  Pop-Location
+}
 ```
 
 Unicode 表来自九个记录哈希的官方数据文件。Node 检查会先重建引擎。纯库没有第三方运行时依赖。

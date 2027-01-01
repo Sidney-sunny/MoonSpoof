@@ -2,71 +2,66 @@
 
 [English](TOOLCHAIN_COMPATIBILITY.md) · [README](README_zh.md)
 
-当前 `main` 固定 `moonc 1.0.0-rc1+3c0520448`，该版本于 2026 年 11 月 26 日发布。CI、Pages 和 Copilot 安装这一精确构建。GitHub `v0.3.0` 标签保留当时的 `0.10.20` 配置。[MoonBit 1.0 RC 公告](https://www.moonbitlang.com/blog/moonbit-1-0-rc)
+[当前固定版本](../.moon-version)为 `moonc 1.0.0-rc3+59b6157b9`。固定版本 CI、Pages 和 Copilot 读取同一文件。[十一月验收快照](ACCEPTANCE_zh.md#十一月验收证据)使用 RC1，[`v0.3.0` 标签](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.3.0/.moon-version)保留当时的 `0.10.20+65efd5b93`。
 
-## 旧工具链验证记录
+## RC3 验证记录
 
-2026-11-14 在 Windows x64 验证。[MoonBit 官方下载页](https://www.moonbitlang.com/download/)的正式版安装器将 `latest` 解析为 `moonc 0.10.20+65efd5b93`（2026-11-05），这一版本保存在 [`v0.3.0` 标签](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.3.0/.moon-version)。安装后的全部二进制文件均通过官方 `moonbit-windows-x86_64.sha256` 校验。
-
-## 实际工具链
-
-本次使用 `A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114` 中的工具链。`moon version --all` 的实际输出：
+2027-01-01 核对了 Windows x64 工具链的 19 个二进制文件，全部符合[官方 `latest` 校验值](https://cli.moonbitlang.com/binaries/latest/moonbit-windows-x86_64.sha256)和 [RC3 校验值](https://cli.moonbitlang.com/binaries/1.0.0-rc3%2B59b6157b9/moonbit-windows-x86_64.sha256)。以下结果来自本地 Windows x64，使用 Node.js 22.22.1、pnpm 11.14.0 和 Java 21。GitHub Actions 在 Ubuntu 上单独运行。
 
 ```text
-moon 0.1.20261104 (940aa18 2026-11-04) A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114\bin\moon.exe
-moonc v0.10.20+65efd5b93 (2026-11-05) A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114\bin\moonc.exe
-moonrun 0.1.20261104 (940aa18 2026-11-04) A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114\bin\moonrun.exe
-
-Feature flags enabled: rr_moon_mod,rr_moon_pkg
+moon 0.1.20261218 (6ec65ea 2026-12-18)
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22)
+moonrun 0.1.20261218 (6ec65ea 2026-12-18)
 ```
 
-JavaScript 检查使用 Node.js 22.22.1、pnpm 11.14.0。可选参考对照使用 ICU4J 76.1、Java 24.0.2；CI 为该对照安装 Temurin 21。
+黑盒测试现在显式引用包名。绑定通过 [`#export_name`](https://docs.moonbitlang.com/zh-cn/stable/language/ffi.html) 声明导出函数，独立 JS 引擎的 15 个函数名和浏览器 Wasm 引擎的 7 个函数名均保持不变。注册示例将 `Registry` 声明为抽象类型，公开方法不变。主库公开签名和生成的 Unicode 数据表均无变化。
 
-## 源码与依赖适配
-
-- 浏览器绑定与注册 CLI 改用 `@json.to_json(value)`。原有隐式 `value.to_json()` 方法被移除，曾导致 40 个编译错误；注册 CLI 现已显式导入 `moonbitlang/core/json`。
-- 使用 `moon fmt` 将类型后的 `derive(...)` 迁移为 `#derive(...)`，并再生成 `.mbti`。接口差异为对应语法变化，公开函数签名及类型字段保持不变。
-- 现有 `moon.mod` 和包清单格式仍受支持。纯库无第三方运行时依赖；前端冻结安装通过，无需修改依赖版本或锁文件。
-- 发布工具接受本次新验证的编译器，同时保留对使用 `0.10.18+6c83a7f62` 构建的原始 0.2.0 归档的验证能力。
-
-## 验证结果
-
-| 入口 | 结果 |
+| 检查项 | 结果 |
 | --- | --- |
-| `wasm`、`js`、`native` 的 `moon check`、`moon build`、`moon test` | 均通过，各 99 项测试 |
-| 三个后端的 `moon run cmd/main`、`moon run cmd/registration` | 均通过 |
-| 前端冻结安装及 `pnpm --dir playground run check` | 通过，14 项 ABI/Worker 测试及 Vite 生产构建 |
-| `pnpm --dir playground run verify:unicode` | 通过：19,965 组归一化向量、99,825 项归一化断言、6,355 条映射、1,557 条大小写折叠、4,456,448 项属性断言及九份来源校验值 |
-| Mooncakes 0.1.0、0.2.0 公开包消费样例 | WASM/JS 均通过，另核对 0.2.0 版本与声明文件 |
-| 生成器与发布包回归测试 | 通过，19 项生成器测试、16 项发布包测试 |
-| ICU 参考对照 | 通过，七项工具测试及 42 组对照，含 210 项精确断言、500 项属性断言 |
-| Unicode 再生成、`moon info`、`moon fmt` | 通过，生成表内容与仓库版本一致 |
-| CI、Pages、Copilot 工作流定义 | 通过 actionlint 及 ShellCheck |
-
-以上命令在本地 Windows x64 执行；GitHub Actions 配置面向 Ubuntu，本轮本地验证未在远端执行修改后的工作流。未测试其他操作系统或后端。编译器仍会对现有隐式 trait 方法提升给出弃用警告，编译及上述检查均可完成。
+| Wasm、JS、native | 三个后端检查均无警告，构建成功，各通过 102 项测试 |
+| `cmd/main` 和 `cmd/registration` | 两个示例均在三个后端运行成功 |
+| 前端冻结安装和生产构建 | 17 项 ABI 和 Worker 测试通过，Vite 构建成功 |
+| Unicode 16.0.0 | 九份来源校验、19,965 组归一化向量、99,825 项归一化断言、6,355 条映射、1,557 条大小写折叠和 4,456,448 项属性断言均通过 |
+| ICU4J 76.1 | 七项工具测试和 44 组对照通过，含 220 项精确断言和 540 项属性断言 |
+| Mooncakes 独立消费样例 | 0.1.0、0.2.0 和 0.3.0 均通过 Wasm 和 JS 检查 |
+| 生成器和发布工具 | 19 项生成器测试和 18 项发布包测试通过 |
 
 ## 复现
 
-使用校验脚本输出的安装版本字符串，脚本会对下载地址中的 `+` 进行 URL 编码。PowerShell 示例：
+在仓库根目录运行以下 PowerShell 命令。校验脚本为[官方安装器](https://www.moonbitlang.com/download/)生成经过 URL 编码的版本号。若 `PATH` 已指向固定版本，可跳过前两行。
 
 ```powershell
 $env:MOONBIT_INSTALL_VERSION = (python tools/verify-toolchain.py --installer-version)
-irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+Invoke-RestMethod https://cli.moonbitlang.com/install/powershell.ps1 | Invoke-Expression
 moon version --all
 python tools/verify-toolchain.py
+python -m unittest discover -s tools/data-generator -p 'test_*.py'
+python -m unittest discover -s tools -p 'test_package_release.py'
+python tools/data-generator/generate.py
+moon info
+moon fmt
 
 foreach ($backend in @('wasm', 'js', 'native')) {
-  moon check --target $backend
+  moon check --deny-warn --target $backend
   moon build --target $backend
   moon test --target $backend
   moon run cmd/main --target $backend
   moon run cmd/registration --target $backend
 }
 
-pnpm --dir playground install --frozen-lockfile
-pnpm --dir playground run check
-pnpm --dir playground run verify:unicode
-python tools/verify-registry-consumer.py --version 0.3.0
+Push-Location playground
+try {
+  pnpm install --frozen-lockfile
+  pnpm run check
+  pnpm run verify:unicode
+  pnpm run verify:icu
+} finally {
+  Pop-Location
+}
+node --test tools/icu-reference/reference.test.mjs
+foreach ($version in @('0.1.0', '0.2.0', '0.3.0', '0.3.1')) {
+  python tools/verify-registry-consumer.py --version $version
+}
 ```
 
 Linux/macOS 在运行官方 Unix 安装器前执行 `export MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"`，安装后将 `$HOME/.moon/bin` 加入 `PATH`。

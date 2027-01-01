@@ -10,7 +10,7 @@ This document defines the public API contracts, input/output types, invariants, 
 
 All public APIs are exposed at the root package level under module `Sidney-sunny/moonspoof`.
 
-`get_library_version() -> String` returns `"0.3.0"` for release metadata. The registration reference uses it in versioned indexes. Unicode data version comes from `get_unicode_version()`.
+`get_library_version() -> String` returns `"0.3.1"` for release metadata. The registration reference uses it in versioned indexes. Unicode data version comes from `get_unicode_version()`.
 
 The opt-in `get_decimal_zero`, `get_decimal_systems`, `has_mixed_numbers`, and `validate_number_systems` APIs, including typed scalar evidence and migration requirements, are specified in [decimal number system contracts](NUMBER_SYSTEMS.md).
 

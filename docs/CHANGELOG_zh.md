@@ -2,6 +2,11 @@
 
 [English](../CHANGELOG.md)
 
+## [0.3.1](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.3.1) — 2027-01-01
+
+- 源码构建固定使用 MoonBit `1.0.0-rc3+59b6157b9`。黑盒测试显式引用包名，JS 和 Wasm 绑定改用 `#export_name` 声明导出函数。库的公开签名和两个发布引擎的导出名保持不变。
+- 注册示例将 `Registry` 声明为抽象类型，公开方法保持不变。快照头包含库版本，升级时请用 `Registry::rebuild` 从原始名称重建旧版快照中的索引。
+
 ## [0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof) — 2026-11-26
 
 - 使用增广 Script_Extensions 和 Unicode 16.0 原始 Allowed 配置评估六档限制等级。混合字系诊断与默认策略共用解析集合，穷举 `RestrictionLevel` 时需处理新增的 `AsciiOnly`。

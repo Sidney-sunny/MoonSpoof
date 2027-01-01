@@ -35,12 +35,12 @@ pub(all) enum Decision {
 
 ///|
 /// Single-process reference store; a production database needs atomic enforcement.
-pub struct Registry {
-  priv version : IndexVersion
-  priv validate_syntax : (String) -> Result[Unit, String]
-  priv exact : Map[String, StoredIdentifier]
-  priv keys : Map[String, StoredIdentifier]
-  priv ordered : Array[StoredIdentifier]
+struct Registry {
+  version : IndexVersion
+  validate_syntax : (String) -> Result[Unit, String]
+  exact : Map[String, StoredIdentifier]
+  keys : Map[String, StoredIdentifier]
+  ordered : Array[StoredIdentifier]
 }
 
 ///|

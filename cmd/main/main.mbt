@@ -119,6 +119,8 @@ fn main {
   }
   let bidi_input = "abc\u202E.txt"
   let key = @moonspoof.skeleton(bidi_input)
-  let override = @moonspoof.has_bidi_override(bidi_input)
-  println("abc\\u202E.txt: application key=\{key}, bidi override=\{override}")
+  let has_override = @moonspoof.has_bidi_override(bidi_input)
+  println(
+    "abc\\u202E.txt: application key=\{key}, bidi override=\{has_override}",
+  )
 }

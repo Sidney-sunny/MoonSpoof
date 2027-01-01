@@ -2,7 +2,7 @@
 
 [English](API_SPECIFICATION.md)
 
-`get_library_version() -> String` 返回发布版本 `"0.3.0"`，供注册示例记录索引版本。Unicode 数据版本由 `get_unicode_version()` 返回。
+`get_library_version() -> String` 返回发布版本 `"0.3.1"`，供注册示例记录索引版本。Unicode 数据版本由 `get_unicode_version()` 返回。
 
 可选 `get_decimal_zero`、`get_decimal_systems`、`has_mixed_numbers` 和 `validate_number_systems` API、类型化标量证据及迁移要求见[十进制数字系统契约](NUMBER_SYSTEMS_zh.md)。
 

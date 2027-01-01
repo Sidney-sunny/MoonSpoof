@@ -23,6 +23,7 @@ fn split_input_lines(input : String) -> Array[String] {
 }
 
 ///|
+#export_name("spoof_compare")
 pub fn spoof_compare(a : String, b : String) -> String {
   let rep_a = @moonspoof.analyze_identifier(a)
   let rep_b = @moonspoof.analyze_identifier(b)
@@ -37,16 +38,19 @@ pub fn spoof_compare(a : String, b : String) -> String {
 }
 
 ///|
+#export_name("spoof_analyze")
 pub fn spoof_analyze(input : String) -> String {
   report_json(@moonspoof.analyze_identifier(input), detailed=true).stringify()
 }
 
 ///|
+#export_name("spoof_batch_scan")
 pub fn spoof_batch_scan(raw_input : String) -> String {
   spoof_batch_scan_with_options(raw_input, false)
 }
 
 ///|
+#export_name("spoof_batch_scan_with_options")
 pub fn spoof_batch_scan_with_options(
   raw_input : String,
   ignore_case : Bool,
@@ -74,6 +78,7 @@ pub fn spoof_batch_scan_with_options(
 }
 
 ///|
+#export_name("spoof_validate_profile")
 pub fn spoof_validate_profile(input : String, is_permissive : Bool) -> String {
   let profile = if is_permissive {
     @moonspoof.IdentifierProfile::permissive()
@@ -91,16 +96,19 @@ pub fn spoof_validate_profile(input : String, is_permissive : Bool) -> String {
 }
 
 ///|
+#export_name("spoof_skeleton")
 pub fn spoof_skeleton(input : String) -> String {
   @moonspoof.skeleton(input)
 }
 
 ///|
+#export_name("spoof_skeleton_case_folded")
 pub fn spoof_skeleton_case_folded(input : String) -> String {
   @moonspoof.skeleton_case_folded(input)
 }
 
 ///|
+#export_name("spoof_get_restriction_info")
 pub fn spoof_get_restriction_info(input : String) -> String {
   let sa = @moonspoof.analyze_scripts(input)
   let scripts = full_script_names(input)
@@ -129,26 +137,31 @@ fn full_script_names(input : String) -> Array[String] {
 }
 
 ///|
+#export_name("spoof_normalize_nfd")
 pub fn spoof_normalize_nfd(input : String) -> String {
   @unicode.normalize_nfd(input)
 }
 
 ///|
+#export_name("spoof_unicode_script")
 pub fn spoof_unicode_script(cp : Int32) -> String {
   @moonspoof.get_unicode_script(cp)
 }
 
 ///|
+#export_name("spoof_script_extensions")
 pub fn spoof_script_extensions(cp : Int32) -> String {
   @json.to_json(@moonspoof.get_script_extensions(cp)).stringify()
 }
 
 ///|
+#export_name("spoof_identifier_status_allowed")
 pub fn spoof_identifier_status_allowed(cp : Int32) -> Bool {
   @moonspoof.get_identifier_status(cp) == @moonspoof.IdentifierStatus::Allowed
 }
 
 ///|
+#export_name("spoof_decimal_zero")
 pub fn spoof_decimal_zero(cp : Int32) -> Int32 {
   match @moonspoof.get_decimal_zero(cp) {
     Some(zero) => zero
@@ -157,11 +170,13 @@ pub fn spoof_decimal_zero(cp : Int32) -> Int32 {
 }
 
 ///|
+#export_name("spoof_decimal_systems")
 pub fn spoof_decimal_systems(input : String) -> String {
   @json.to_json(@moonspoof.get_decimal_systems(input)).stringify()
 }
 
 ///|
+#export_name("spoof_has_mixed_numbers")
 pub fn spoof_has_mixed_numbers(input : String) -> Bool {
   @moonspoof.has_mixed_numbers(input)
 }

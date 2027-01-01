@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://mooncakes.io/modules/Sidney-sunny/moonspoof"><img alt="Mooncakes" src="https://img.shields.io/badge/mooncakes.io-Sidney--sunny%2Fmoonspoof-ff813f?style=flat-square" /></a>
   <a href="https://github.com/Sidney-sunny/MoonSpoof"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-Sidney--sunny%2FMoonSpoof-181717?style=flat-square&logo=github" /></a>
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-334155?style=flat-square" />
+  <img alt="Version 0.3.1" src="https://img.shields.io/badge/Version-0.3.1-334155?style=flat-square" />
   <img alt="Unicode 16.0" src="https://img.shields.io/badge/Unicode-16.0.0-334155?style=flat-square" />
   <img alt="UTS #39" src="https://img.shields.io/badge/Standard-UTS_%2339-334155?style=flat-square" />
   <img alt="Targets WASM JS Native" src="https://img.shields.io/badge/Targets-WASM_%7C_JS_%7C_Native-334155?style=flat-square" />
@@ -71,7 +71,7 @@ moon run cmd/main
 
 ## Quickstart
 
-Development, the pinned CI jobs, and the showcase deployment use `moonc 1.0.0-rc1+3c0520448`. The [toolchain guide](docs/TOOLCHAIN_COMPATIBILITY.md) gives reproduction commands. The library is available as [0.3.0 on Mooncakes](https://mooncakes.io/modules/Sidney-sunny/moonspoof). See the [acceptance evidence](docs/ACCEPTANCE.md#november-acceptance-evidence) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Development, the pinned CI jobs, and the showcase deployment use `moonc 1.0.0-rc3+59b6157b9`. The [toolchain guide](docs/TOOLCHAIN_COMPATIBILITY.md) gives reproduction commands. The library is available as [0.3.1 on Mooncakes](https://mooncakes.io/modules/Sidney-sunny/moonspoof). See the [acceptance evidence](docs/ACCEPTANCE.md#november-acceptance-evidence) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ### 1. Add Dependency
 
@@ -172,7 +172,7 @@ Sensitive and folded keys are separate policies: `I` / `l` can match in the sens
 <details>
 <summary><strong>Building and Testing from Source</strong></summary>
 
-Requires MoonBit `1.0.0-rc1` for the current source builds. Set `MOONBIT_INSTALL_VERSION` to the output of `python tools/verify-toolchain.py --installer-version` before running the official installer, then run `python tools/verify-toolchain.py` to check the installed revision. Use the pinned compiler for regeneration and formatting. [Installation instructions](https://www.moonbitlang.com/download/) · [Toolchain guide](docs/TOOLCHAIN_COMPATIBILITY.md)
+Requires MoonBit `1.0.0-rc3` for the current source builds. Set `MOONBIT_INSTALL_VERSION` to the output of `python tools/verify-toolchain.py --installer-version` before running the official installer, then run `python tools/verify-toolchain.py` to check the installed revision. Use the pinned compiler for regeneration and formatting. [Installation instructions](https://www.moonbitlang.com/download/) · [Toolchain guide](docs/TOOLCHAIN_COMPATIBILITY.md)
 
 The library and both CLI examples are tested on WASM, JavaScript (Node.js 22.22.1), and native. The showcase build packages the WebAssembly binary with pnpm 11.14.0 and the committed dependency lockfile. CI checks all three targets on Ubuntu with the pinned compiler and official `latest`. Pages and Copilot use the pin.
 
@@ -186,14 +186,26 @@ moon build
 moon test
 moon test --target js
 moon test --target native
-pnpm --dir playground run check
 
 # Run CLI demonstration
 moon run cmd/main
 moon run cmd/registration
+
+# Regenerate Unicode tables and test both browser engines
+python tools/data-generator/generate.py
+moon info
+moon fmt
+Push-Location playground
+try {
+  pnpm install --frozen-lockfile
+  pnpm run check
+  pnpm run verify:unicode
+} finally {
+  Pop-Location
+}
 ```
 
-Unicode tables are generated from nine checksum-recorded sources. To reproduce official NFD and mapping checks, run `python tools/data-generator/generate.py`, `moon info`, `moon fmt`, then `pnpm --dir playground run verify:unicode`. Node checks always rebuild the engine first. The library has no third-party runtime dependencies.
+Unicode tables are generated from nine checksum-recorded sources. The Node checks rebuild the engines before running the browser tests and official Unicode checks. The library has no third-party runtime dependencies.
 
 </details>
 

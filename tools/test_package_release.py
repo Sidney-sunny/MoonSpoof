@@ -71,6 +71,17 @@ class FixtureTests(unittest.TestCase):
     def blobs(self):
         return release.assemble(self.source, self.metadata, self.engine, self.stamp_bytes, self.site)
 
+    def test_repository_pin_requires_its_exact_compiler(self):
+        pin = (Path(__file__).resolve().parent.parent / ".moon-version").read_bytes()
+        source = {**self.source, ".moon-version": pin}
+        metadata = release.metadata_from_source(source, self.commit, 1793350800)
+        stamp = {**self.stamp, "compiler_pin": metadata["compiler_pin"],
+                 "compiler": f"moonc v{metadata['compiler_pin']} (fixture compiler)"}
+        release.validate_stamp(stamp, metadata, self.engine)
+        stamp["compiler"] = "moonc v1.0.0-rc1+3c0520448 (fixture compiler)"
+        with self.assertRaisesRegex(ValueError, "Build compiler does not match"):
+            release.validate_stamp(stamp, metadata, self.engine)
+
     def test_wasm_release_requires_matching_engine_site_and_loader(self):
         wasm = b"\x00asm\x01\x00\x00\x00"
         for name in ("moon.mod", "playground/package.json"):

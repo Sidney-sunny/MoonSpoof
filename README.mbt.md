@@ -3,7 +3,7 @@
 <p align="left">
   <a href="https://mooncakes.io/modules/Sidney-sunny/moonspoof"><img alt="Mooncakes" src="https://img.shields.io/badge/mooncakes.io-Sidney--sunny%2Fmoonspoof-ff813f?style=flat-square" /></a>
   <a href="https://github.com/Sidney-sunny/MoonSpoof"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-Sidney--sunny%2FMoonSpoof-181717?style=flat-square&logo=github" /></a>
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/Version-0.3.0-334155?style=flat-square" />
+  <img alt="Version 0.3.1" src="https://img.shields.io/badge/Version-0.3.1-334155?style=flat-square" />
 </p>
 
 Unicode identifier screening for MoonBit, with application confusable keys in logical order, script restriction levels, and character evidence.
@@ -21,7 +21,7 @@ Application keys include fullwidth folding and repeated mapping. Restriction lev
 
 ## Usage
 
-Install with `moon add Sidney-sunny/moonspoof` and import `"Sidney-sunny/moonspoof" @moonspoof` in your package. The current source builds use MoonBit `1.0.0-rc1`; see the [toolchain guide](docs/TOOLCHAIN_COMPATIBILITY.md). Redistribution of generated data and engine artifacts requires retaining the [third-party notices](THIRD_PARTY_NOTICES.md).
+Install with `moon add Sidney-sunny/moonspoof` and import `"Sidney-sunny/moonspoof" @moonspoof` in your package. The current source builds use MoonBit `1.0.0-rc3`; see the [toolchain guide](docs/TOOLCHAIN_COMPATIBILITY.md). Redistribution of generated data and engine artifacts requires retaining the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ```moonbit nocheck
 ///|

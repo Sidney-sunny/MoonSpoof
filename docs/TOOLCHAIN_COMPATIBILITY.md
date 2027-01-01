@@ -2,88 +2,80 @@
 
 [Chinese](TOOLCHAIN_COMPATIBILITY_zh.md) · [README](../README.md)
 
-The current `main` pin is `moonc 1.0.0-rc1+3c0520448`, released on 2026-11-26. CI, Pages and the Copilot setup install the exact build. The GitHub `v0.3.0` tag retains its original `0.10.20` pin. [MoonBit 1.0 RC announcement](https://www.moonbitlang.com/blog/moonbit-1-0-rc)
+The [current pin](../.moon-version) is `moonc 1.0.0-rc3+59b6157b9`. CI's pinned
+jobs, Pages and Copilot read the same file. The [November snapshot](ACCEPTANCE.md#november-acceptance-evidence)
+used RC1. The [`v0.3.0` tag](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.3.0/.moon-version)
+still uses `0.10.20+65efd5b93`.
 
-## Previous toolchain verification
+## RC3 verification
 
-Verified on 2026-11-14 on Windows x64. The official release installer at the
-[MoonBit download page](https://www.moonbitlang.com/download/) resolved `latest`
-to `moonc 0.10.20+65efd5b93` (2026-11-05). This version is recorded at the
-[`v0.3.0` tag](https://github.com/Sidney-sunny/MoonSpoof/blob/v0.3.0/.moon-version). All installed binaries matched the official
-`moonbit-windows-x86_64.sha256` checksums.
-
-## Actual toolchain
-
-The validation used an installation in `A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114`.
-Actual `moon version --all` output:
+On 2027-01-01, all 19 Windows x64 binaries matched both the
+[official `latest` checksums](https://cli.moonbitlang.com/binaries/latest/moonbit-windows-x86_64.sha256)
+and the [RC3 checksums](https://cli.moonbitlang.com/binaries/1.0.0-rc3%2B59b6157b9/moonbit-windows-x86_64.sha256).
+The checks below ran locally on Windows x64 with Node.js 22.22.1, pnpm 11.14.0
+and Java 21. GitHub Actions runs separately on Ubuntu.
 
 ```text
-moon 0.1.20261104 (940aa18 2026-11-04) A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114\bin\moon.exe
-moonc v0.10.20+65efd5b93 (2026-11-05) A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114\bin\moonc.exe
-moonrun 0.1.20261104 (940aa18 2026-11-04) A:\DevEnv\SDKs\MoonBit\moonspoof-latest-20261114\bin\moonrun.exe
-
-Feature flags enabled: rr_moon_mod,rr_moon_pkg
+moon 0.1.20261218 (6ec65ea 2026-12-18)
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22)
+moonrun 0.1.20261218 (6ec65ea 2026-12-18)
 ```
 
-The JavaScript checks used Node.js 22.22.1 and pnpm 11.14.0. The optional reference
-comparison used ICU4J 76.1 and Java 24.0.2; CI installs Temurin 21 for that comparison.
+Black-box tests now qualify package references. The bindings declare exports
+with [`#export_name`](https://docs.moonbitlang.com/en/stable/language/ffi.html#export-functions).
+The standalone JS engine retains all 15 function names and the browser Wasm
+engine retains all seven. The registration example exposes `Registry` as an
+abstract type with the same public methods. The main library's public signatures
+and the generated Unicode tables are unchanged.
 
-## Source and dependency changes
-
-- Browser bindings and the registration CLI use `@json.to_json(value)`. The removed
-  implicit `value.to_json()` methods previously caused 40 compilation errors.
-  The CLI now explicitly imports `moonbitlang/core/json`.
-- `moon fmt` migrated trailing `derive(...)` declarations to `#derive(...)`.
-  Regenerated `.mbti` changes contain the corresponding syntax migration; public
-  function signatures and type fields are unchanged.
-- The module's `moon.mod` and package manifests remain supported. The library has
-  no third-party runtime dependencies. Frozen frontend installation succeeded
-  without dependency or lockfile changes.
-- Release tooling accepts the newly reviewed pin while retaining verification of
-  original 0.2.0 archives built with `0.10.18+6c83a7f62`.
-
-## Verification results
-
-| Entry | Result |
+| Check | Result |
 | --- | --- |
-| `moon check`, `moon build`, `moon test` for `wasm`, `js`, `native` | Pass; 99 tests on each backend |
-| `moon run cmd/main` and `moon run cmd/registration` for all three backends | Pass |
-| Frozen frontend install and `pnpm --dir playground run check` | Pass; 14 ABI/Worker tests and Vite production build |
-| `pnpm --dir playground run verify:unicode` | Pass; 19,965 normalization vectors, 99,825 normalization assertions, 6,355 mappings, 1,557 case folds, 4,456,448 property assertions and nine source checksums |
-| Public Mooncakes 0.1.0 and 0.2.0 consumers | Pass on WASM/JS; 0.2.0 version and notices checked |
-| Generator and packaging regression tests | Pass; 19 generator and 16 packaging tests |
-| ICU reference checks | Pass; seven harness tests and 42 comparison cases, including 210 exact and 500 property assertions |
-| Unicode regeneration, `moon info` and `moon fmt` | Pass; generated tables retain their committed content |
-| CI, Pages and Copilot workflow definitions | Pass; actionlint and ShellCheck |
-
-These executions were local on Windows x64. GitHub Actions is configured for
-Ubuntu; the workflow changes have not been executed remotely as part of this
-local validation. Other operating systems and backends were not tested.
-The compiler still reports deprecation warnings for existing implicit trait-method
-promotion; compilation and the checks above complete successfully.
+| Wasm, JS and native | Warning-free checks, successful builds and 102 passing tests per backend |
+| `cmd/main` and `cmd/registration` | Both examples ran on all three backends |
+| Frozen frontend install and production build | 17 ABI and Worker tests passed, Vite build succeeded |
+| Unicode 16.0.0 | Nine source checksums, 19,965 normalization vectors, 99,825 normalization assertions, 6,355 mappings, 1,557 case folds and 4,456,448 property assertions passed |
+| ICU4J 76.1 | Seven harness tests and 44 cases passed, including 220 exact and 540 property assertions |
+| Mooncakes consumers | 0.1.0, 0.2.0 and 0.3.0 passed on Wasm and JS |
+| Generator and release tooling | 19 generator tests and 18 packaging tests passed |
 
 ## Reproduce
 
-Use the version selector emitted by the verifier. It percent-encodes `+` for the download URL. For PowerShell:
+Use the [official installer](https://www.moonbitlang.com/download/) with the URL-encoded
+selector from the verifier. If the pinned toolchain is already on `PATH`, skip
+the first two lines. The following PowerShell commands run from the repository root.
 
 ```powershell
 $env:MOONBIT_INSTALL_VERSION = (python tools/verify-toolchain.py --installer-version)
-irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+Invoke-RestMethod https://cli.moonbitlang.com/install/powershell.ps1 | Invoke-Expression
 moon version --all
 python tools/verify-toolchain.py
+python -m unittest discover -s tools/data-generator -p 'test_*.py'
+python -m unittest discover -s tools -p 'test_package_release.py'
+python tools/data-generator/generate.py
+moon info
+moon fmt
 
 foreach ($backend in @('wasm', 'js', 'native')) {
-  moon check --target $backend
+  moon check --deny-warn --target $backend
   moon build --target $backend
   moon test --target $backend
   moon run cmd/main --target $backend
   moon run cmd/registration --target $backend
 }
 
-pnpm --dir playground install --frozen-lockfile
-pnpm --dir playground run check
-pnpm --dir playground run verify:unicode
-python tools/verify-registry-consumer.py --version 0.3.0
+Push-Location playground
+try {
+  pnpm install --frozen-lockfile
+  pnpm run check
+  pnpm run verify:unicode
+  pnpm run verify:icu
+} finally {
+  Pop-Location
+}
+node --test tools/icu-reference/reference.test.mjs
+foreach ($version in @('0.1.0', '0.2.0', '0.3.0', '0.3.1')) {
+  python tools/verify-registry-consumer.py --version $version
+}
 ```
 
 On Linux/macOS, export `MOONBIT_INSTALL_VERSION="$(python3 tools/verify-toolchain.py --installer-version)"` before running the official Unix installer and add `$HOME/.moon/bin` to `PATH`.

@@ -2,6 +2,11 @@
 
 [Chinese](docs/CHANGELOG_zh.md)
 
+## [0.3.1](https://github.com/Sidney-sunny/MoonSpoof/releases/tag/v0.3.1) — 2027-01-01
+
+- Pin MoonBit `1.0.0-rc3+59b6157b9` for source builds. Qualify black-box test references and declare JS and Wasm exports with `#export_name`. The public library signatures and the names exported by both shipped engines are unchanged.
+- The registration example now exposes `Registry` as an abstract type with the same methods. Its snapshot header includes the library version. Use `Registry::rebuild` to migrate earlier snapshots from the original names.
+
 ## [0.3.0](https://mooncakes.io/modules/Sidney-sunny/moonspoof) — 2026-11-26
 
 - Use augmented Script_Extensions and the Unicode 16.0 literal Allowed profile for all six restriction levels. Mixed-script diagnostics and the default profile use the same resolved sets. Exhaustive `RestrictionLevel` matches must handle `AsciiOnly`.

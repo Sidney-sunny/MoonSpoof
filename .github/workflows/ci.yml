@@ -120,3 +120,4 @@ jobs:
           python3 tools/verify-registry-consumer.py --version 0.1.0
           python3 tools/verify-registry-consumer.py --version 0.2.0
           python3 tools/verify-registry-consumer.py --version 0.3.0
+          python3 tools/verify-registry-consumer.py --version 0.3.1

@@ -22,8 +22,8 @@ fn get_fuzz_samples() -> Array[String] {
 test "property: reflexivity of are_confusable" {
   let samples = get_fuzz_samples()
   for s in samples {
-    assert_true(are_confusable(s, s))
-    assert_true(are_confusable_ignore_case(s, s))
+    assert_true(@moonspoof.are_confusable(s, s))
+    assert_true(@moonspoof.are_confusable_ignore_case(s, s))
   }
 }
 
@@ -31,8 +31,8 @@ test "property: reflexivity of are_confusable" {
 test "property: skeleton transformation idempotency" {
   let samples = get_fuzz_samples()
   for s in samples {
-    let sk1 = skeleton(s)
-    let sk2 = skeleton(sk1)
+    let sk1 = @moonspoof.skeleton(s)
+    let sk2 = @moonspoof.skeleton(sk1)
     assert_eq(sk1, sk2)
   }
 }
@@ -41,8 +41,8 @@ test "property: skeleton transformation idempotency" {
 test "property: case-folded skeleton idempotency" {
   let samples = get_fuzz_samples()
   for s in samples {
-    let sk1 = skeleton_case_folded(s)
-    let sk2 = skeleton_case_folded(sk1)
+    let sk1 = @moonspoof.skeleton_case_folded(s)
+    let sk2 = @moonspoof.skeleton_case_folded(sk1)
     assert_eq(sk1, sk2)
   }
 }
@@ -52,8 +52,8 @@ test "property: symmetry of are_confusable" {
   let samples = get_fuzz_samples()
   for a in samples {
     for b in samples {
-      let ab = are_confusable(a, b)
-      let ba = are_confusable(b, a)
+      let ab = @moonspoof.are_confusable(a, b)
+      let ba = @moonspoof.are_confusable(b, a)
       assert_eq(ab, ba)
     }
   }
@@ -65,8 +65,8 @@ test "property: case-insensitive comparison uses the same key as grouping" {
   for a in samples {
     for b in samples {
       assert_eq(
-        are_confusable_ignore_case(a, b),
-        skeleton_case_folded(a) == skeleton_case_folded(b),
+        @moonspoof.are_confusable_ignore_case(a, b),
+        @moonspoof.skeleton_case_folded(a) == @moonspoof.skeleton_case_folded(b),
       )
     }
   }
@@ -76,7 +76,7 @@ test "property: case-insensitive comparison uses the same key as grouping" {
 test "fuzzing: security diagnostic never panics on arbitrary input" {
   let samples = get_fuzz_samples()
   for s in samples {
-    let report = analyze_identifier(s)
+    let report = @moonspoof.analyze_identifier(s)
     assert_eq(report.original, s)
     let mut char_count = 0
     for _ in s {
@@ -90,18 +90,18 @@ test "fuzzing: security diagnostic never panics on arbitrary input" {
 test "property: script classification consistency" {
   let samples = get_fuzz_samples()
   for s in samples {
-    let single = is_single_script(s)
-    let mixed = is_mixed_script(s)
-    let level = get_restriction_level(s)
+    let single = @moonspoof.is_single_script(s)
+    let mixed = @moonspoof.is_mixed_script(s)
+    let level = @moonspoof.get_restriction_level(s)
     assert_eq(single, !mixed)
-    assert_eq(mixed, is_mixed_script_resolved(s))
-    assert_eq(level, analyze_scripts(s).level)
+    assert_eq(mixed, @moonspoof.is_mixed_script_resolved(s))
+    assert_eq(level, @moonspoof.analyze_scripts(s).level)
     if mixed {
       assert_true(level != @script.RestrictionLevel::SingleScript)
       assert_true(level != @script.RestrictionLevel::AsciiOnly)
     }
-    let _ = validate_identifier(s)
-    let _ = is_allowed_identifier(s)
+    let _ = @moonspoof.validate_identifier(s)
+    let _ = @moonspoof.is_allowed_identifier(s)
   }
 }
 
@@ -109,10 +109,10 @@ test "property: script classification consistency" {
 test "property: bidi and invisible detection invariant" {
   let samples = get_fuzz_samples()
   for s in samples {
-    let rep = analyze_identifier(s)
-    let has_bidi = has_bidi_controls(s)
-    let has_inv = has_invisible_characters(s)
-    let has_ovr = has_bidi_override(s)
+    let rep = @moonspoof.analyze_identifier(s)
+    let has_bidi = @moonspoof.has_bidi_controls(s)
+    let has_inv = @moonspoof.has_invisible_characters(s)
+    let has_ovr = @moonspoof.has_bidi_override(s)
 
     if has_ovr {
       assert_true(has_bidi)
@@ -128,17 +128,17 @@ test "property: bidi and invisible detection invariant" {
 ///|
 test "property: batch confusable clustering invariants" {
   let samples = get_fuzz_samples()
-  let groups = find_confusable_groups(samples)
+  let groups = @moonspoof.find_confusable_groups(samples)
   for g in groups {
     assert_true(g.members.length() >= 2)
     let expected_sk = g.skeleton
     for m in g.members {
-      assert_eq(skeleton(m), expected_sk)
+      assert_eq(@moonspoof.skeleton(m), expected_sk)
     }
     // Mutual confusability
     for i in 0..<g.members.length() {
       for j in 0..<g.members.length() {
-        assert_true(are_confusable(g.members[i], g.members[j]))
+        assert_true(@moonspoof.are_confusable(g.members[i], g.members[j]))
       }
     }
   }
@@ -147,17 +147,19 @@ test "property: batch confusable clustering invariants" {
 ///|
 test "property: batch confusable clustering ignore case invariants" {
   let samples = get_fuzz_samples()
-  let groups = find_confusable_groups_ignore_case(samples)
+  let groups = @moonspoof.find_confusable_groups_ignore_case(samples)
   for g in groups {
     assert_true(g.members.length() >= 2)
     let expected_sk = g.skeleton
     for m in g.members {
-      assert_eq(skeleton_case_folded(m), expected_sk)
+      assert_eq(@moonspoof.skeleton_case_folded(m), expected_sk)
     }
     // Mutual case-insensitive confusability
     for i in 0..<g.members.length() {
       for j in 0..<g.members.length() {
-        assert_true(are_confusable_ignore_case(g.members[i], g.members[j]))
+        assert_true(
+          @moonspoof.are_confusable_ignore_case(g.members[i], g.members[j]),
+        )
       }
     }
   }
